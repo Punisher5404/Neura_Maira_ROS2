@@ -1,1 +1,0 @@
-/home/zaryab_khan/maira_ws/src/maira_description/launch/view_rviz.launch.py
