@@ -1,0 +1,1 @@
+/home/zaryab_khan/maira_ws/build/maira_description/ament_cmake_environment_hooks/local_setup.zsh
