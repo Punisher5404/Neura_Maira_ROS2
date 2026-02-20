@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<robot name="maira7m_rg6" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- 1) Include MAiRA base robot xacro (edit path to match your repo) -->
+  <!-- Common patterns in neura_robot_description:
+       - .../maira7M/urdf/maira7M.urdf.xacro
+       - .../maira7M/urdf/maira7M.urdf
+     Replace the filename below with the real MAiRA xacro file you use.
+  -->
+  <xacro:include filename="$(find neura_robot_description)/maira7M/urdf/maira7M.urdf.xacro"/>
+
+  <!-- 2) Include RG6 -->
+  <xacro:include filename="$(find rg6_description)/urdf/rg6.urdf.xacro"/>
+
+  <!-- 3) Instantiate MAiRA (macro name depends on NEURA's xacro)
+       If NEURA's file is not macro-based and already defines the robot,
+       then remove this line.
+       If it is macro-based, change "maira7M" to whatever macro exists.
+  -->
+
+  <!-- 4) Mount RG6 to the flange/tool link -->
+  <!-- Change parent link name to your real flange link:
+       common candidates: tool0, flange, link7, ee_link, tcp_link
+  -->
+0<xacro:property name="rg6_mx" value="0.0295"/>
+<xacro:property name="rg6_my" value="-0.0395"/>
+<xacro:property name="rg6_mz" value="-0.05"/>
+
+  <joint name="rg6_mount_joint" type="fixed">
+    <parent link="maira7M_flange"/>
+    <child link="rg6_base"/>
+    <origin xyz="${rg6_mx} ${rg6_my} ${rg6_mz}" rpy="0 -1.5708 0"/>
+  </joint>
+
+</robot>
