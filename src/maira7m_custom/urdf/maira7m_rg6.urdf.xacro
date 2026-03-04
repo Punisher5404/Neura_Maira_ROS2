@@ -1,35 +1,88 @@
 <?xml version="1.0"?>
-<robot name="maira7m_rg6" xmlns:xacro="http://ros.org/wiki/xacro">
-
-  <!-- 1) Include MAiRA base robot xacro (edit path to match your repo) -->
-  <!-- Common patterns in neura_robot_description:
-       - .../maira7M/urdf/maira7M.urdf.xacro
-       - .../maira7M/urdf/maira7M.urdf
-     Replace the filename below with the real MAiRA xacro file you use.
-  -->
-  <xacro:include filename="$(find neura_robot_description)/maira7M/urdf/maira7M.urdf.xacro"/>
-
-  <!-- 2) Include RG6 -->
+<robot name="maira7m_rg6" xmlns:xacro="http://wiki.ros.org/xacro">
+  <xacro:include filename="$(find neura_robot_description)/maira7M/urdf/maira7M_macro.xacro"/>
   <xacro:include filename="$(find rg6_description)/urdf/rg6.urdf.xacro"/>
 
-  <!-- 3) Instantiate MAiRA (macro name depends on NEURA's xacro)
-       If NEURA's file is not macro-based and already defines the robot,
-       then remove this line.
-       If it is macro-based, change "maira7M" to whatever macro exists.
-  -->
+  <xacro:property name="controllers_file" value="/home/zaryab_khan/maira_ws/config/maira_controllers.yaml"/>
+  <xacro:property name="gz_ros2_control_plugin" value="/opt/ros/jazzy/lib/libgz_ros2_control-system.so"/>
+  <xacro:property name="rg6_mx" value="0.0295"/>
+  <xacro:property name="rg6_my" value="-0.0395"/>
+  <xacro:property name="rg6_mz" value="-0.05"/>
 
-  <!-- 4) Mount RG6 to the flange/tool link -->
-  <!-- Change parent link name to your real flange link:
-       common candidates: tool0, flange, link7, ee_link, tcp_link
-  -->
-0<xacro:property name="rg6_mx" value="0.0295"/>
-<xacro:property name="rg6_my" value="-0.0395"/>
-<xacro:property name="rg6_mz" value="-0.05"/>
+  <xacro:maira7M_robot
+    prefix="maira7M_"
+    parameter_file_name="maira7M_kinematic_parameters_nominal"
+    dynamic_parameter_file_name="maira7M_dynamic_parameters_clean"
+    limits_file_name="maira7M_limits"/>
 
-  <joint name="rg6_mount_joint" type="fixed">
+  <link name="world"/>
+  <joint name="world_joint" type="fixed">
+    <parent link="world"/>
+    <child link="maira7M_root_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="rg6_mount_joint" type="revolute">
     <parent link="maira7M_flange"/>
     <child link="rg6_base"/>
     <origin xyz="${rg6_mx} ${rg6_my} ${rg6_mz}" rpy="0 -1.5708 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0.0" upper="0.0" effort="1000000" velocity="0.0"/>
+    <dynamics damping="1000000.0" friction="0.0"/>
   </joint>
 
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <joint name="maira7M_joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint4">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint5">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint6">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint7">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rg6_right_finger_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="${gz_ros2_control_plugin}" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>${controllers_file}</parameters>
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+    </plugin>
+  </gazebo>
 </robot>

@@ -25,8 +25,8 @@
   <xacro:property name="base_mass" value="1.2"/>
   <xacro:property name="finger_mass" value="0.25"/>
 
-  <xacro:property name="joint_damping" value="2.0"/>
-  <xacro:property name="joint_friction" value="1.0"/>
+  <xacro:property name="joint_damping" value="0.01"/>
+  <xacro:property name="joint_friction" value="0.0"/>
 
   <!-- ========= Links ========= -->
   <link name="rg6_base">
@@ -44,6 +44,13 @@
       </geometry>
     </visual>
 
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.16 0.10 0.06"/>
+      </geometry>
+    </collision>
+
   </link>
 
   <link name="rg6_right_finger">
@@ -59,23 +66,6 @@
     <mesh filename="package://rg6_description/meshes/visual/RG6_right_finger.STL" scale="${mesh_scale}"/>
   </geometry>
 </visual>
-
-    <xacro:property name="pad_x" value="0.28"/>
-    <xacro:property name="pad_y" value="0.0452"/>
-    <xacro:property name="pad_z" value="0.04"/>
-
-    <xacro:property name="pad_sx" value="0.04"/>
-    <xacro:property name="pad_sy" value="0.005"/>
-    <xacro:property name="pad_sz" value="0.04"/>
-
-    <collision name="right_pad">
-  <origin xyz="${pad_x} ${pad_y} ${pad_z}" rpy="0 0 0"/>
-  <geometry>
-    <box size="${pad_sx} ${pad_sy} ${pad_sz}"/>
-  </geometry>
-  </collision>
-
-
 
   </link>
 
@@ -93,16 +83,6 @@
   </geometry>
 </visual>
 
-   <collision name="left_pad">
-  <origin xyz="${pad_x} ${pad_y} ${pad_z}" rpy="0 0 0"/>
-  <geometry>
-    <box size="${pad_sx} ${pad_sy} ${pad_sz}"/>
-  </geometry>
-   </collision>
-
-
-    
-
   </link>
 
   <!-- ========= Joints =========
@@ -119,17 +99,10 @@
   </joint>
  
 
-  <joint name="rg6_left_finger_joint" type="prismatic">
+  <joint name="rg6_left_finger_joint" type="fixed">
     <parent link="rg6_base"/>
     <child link="rg6_left_finger"/>
     <origin xyz="0 ${finger_home_y} 0" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-
-    <!-- IMPORTANT: allow negative motion because mimic is -1 -->
-    <limit lower="${-finger_travel}" upper="0.0" effort="80" velocity="0.25"/>
-
-    <mimic joint="rg6_right_finger_joint" multiplier="-1.0" offset="0.0"/>
-    <dynamics damping="${joint_damping}" friction="${joint_friction}"/>
   </joint>
 
 
