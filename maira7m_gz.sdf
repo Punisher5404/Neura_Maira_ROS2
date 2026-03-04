@@ -1,0 +1,644 @@
+<sdf version='1.11'>
+  <model name='maira7M'>
+  <static>true</static>
+    <joint name='world_joint' type='fixed'>
+      <pose relative_to='__model__'>0 0 0 0 0 0</pose>
+      <parent>world</parent>
+      <child>maira7M_root_link</child>
+    </joint>
+    <link name='maira7M_root_link'>
+      <pose relative_to='world_joint'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>2.133</mass>
+        <inertia>
+          <ixx>0.0176763800000104</ixx>
+          <ixy>-2.8309391731301039e-09</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0184470799999896</iyy>
+          <iyz>0</iyz>
+          <izz>0.023289919999999999</izz>
+        </inertia>
+      </inertial>
+      <collision name='maira7M_root_link_fixed_joint_lump__maira7M_link0_collision'>
+        <pose>0 0 0 0 0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/collision/Link0_body.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name='maira7M_root_link_fixed_joint_lump__maira7M_link0_visual'>
+        <pose>0 0 0 0 0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link0_body.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='maira7M_joint1' type='revolute'>
+      <pose relative_to='maira7M_root_link'>0 0 0 1.5707963267948959 5.5511151231257827e-17 1.5708000000000002</pose>
+      <parent>maira7M_root_link</parent>
+      <child>maira7M_link1</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-3.1415899999999999</lower>
+          <upper>3.1415899999999999</upper>
+          <effort>432</effort>
+          <velocity>2.0943999999999998</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='maira7M_link1'>
+      <pose relative_to='maira7M_joint1'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.013845 0.31636599999999998 0 0 0 0</pose>
+        <mass>10.458</mass>
+        <inertia>
+          <ixx>0.10982040999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.10042513</iyy>
+          <iyz>0</iyz>
+          <izz>0.15115639</izz>
+        </inertia>
+      </inertial>
+      <collision name='maira7M_link1_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/collision/Link1_body.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name='maira7M_link1_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link1_body.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link1_visual_1'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link1_led.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link1_visual_2'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link1_ring.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='maira7M_joint2' type='revolute'>
+      <pose relative_to='maira7M_link1'>0 0.438 0 0 0 4.8965276278067896e-12</pose>
+      <parent>maira7M_link1</parent>
+      <child>maira7M_link2</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-2.0943999999999998</lower>
+          <upper>2.0943999999999998</upper>
+          <effort>432</effort>
+          <velocity>2.0943999999999998</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='maira7M_link2'>
+      <pose relative_to='maira7M_joint2'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.050000000000000003 0.059999999999999998 -0.035000000000000003 0 0 0</pose>
+        <mass>14.800000000000001</mass>
+        <inertia>
+          <ixx>0.11329156999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.076928090000000005</iyy>
+          <iyz>0</iyz>
+          <izz>0.091863479999999997</izz>
+        </inertia>
+      </inertial>
+      <collision name='maira7M_link2_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/collision/Link2_body.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name='maira7M_link2_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link2_body.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link2_visual_1'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link2_led.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link2_visual_2'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link2_ring.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='maira7M_joint3' type='revolute'>
+      <pose relative_to='maira7M_link2'>0 0 0 0 0 -4.8965276278067896e-12</pose>
+      <parent>maira7M_link2</parent>
+      <child>maira7M_link3</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-3.1415899999999999</lower>
+          <upper>3.1415899999999999</upper>
+          <effort>217</effort>
+          <velocity>2.6179999999999999</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='maira7M_link3'>
+      <pose relative_to='maira7M_joint3'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.01 0.46000000000000002 0 0 0 0</pose>
+        <mass>11</mass>
+        <inertia>
+          <ixx>0.34696380999999998</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.077333020000000002</iyy>
+          <iyz>0</iyz>
+          <izz>0.39091108000000002</izz>
+        </inertia>
+      </inertial>
+      <collision name='maira7M_link3_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/collision/Link3_body.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name='maira7M_link3_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link3_body.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='maira7M_joint4' type='revolute'>
+      <pose relative_to='maira7M_link3'>0 0.69999999999999996 0 0 0 4.8965276278067896e-12</pose>
+      <parent>maira7M_link3</parent>
+      <child>maira7M_link4</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-2.6179999999999999</lower>
+          <upper>2.6179999999999999</upper>
+          <effort>217</effort>
+          <velocity>2.6179999999999999</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='maira7M_link4'>
+      <pose relative_to='maira7M_joint4'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.029999999999999999 -0.01 0 0 0 0</pose>
+        <mass>5.5</mass>
+        <inertia>
+          <ixx>0.02342021</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.01854631</iyy>
+          <iyz>0</iyz>
+          <izz>0.022330900000000001</izz>
+        </inertia>
+      </inertial>
+      <collision name='maira7M_link4_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/collision/Link4_body.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name='maira7M_link4_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link4_body.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link4_visual_1'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link4_led.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link4_visual_2'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link4_ring.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='maira7M_joint5' type='revolute'>
+      <pose relative_to='maira7M_link4'>0 0 0 0 0 -4.8965276278067896e-12</pose>
+      <parent>maira7M_link4</parent>
+      <child>maira7M_link5</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-3.1415899999999999</lower>
+          <upper>3.1415899999999999</upper>
+          <effort>57</effort>
+          <velocity>3.8397000000000001</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='maira7M_link5'>
+      <pose relative_to='maira7M_joint5'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.059999999999999998 0.36999999999999988 0 0 0 0</pose>
+        <mass>8</mass>
+        <inertia>
+          <ixx>0.28237266</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.044701909999999997</iyy>
+          <iyz>0</iyz>
+          <izz>0.30556508999999998</izz>
+        </inertia>
+      </inertial>
+      <collision name='maira7M_link5_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/collision/Link5_body.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name='maira7M_link5_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link5_body.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='maira7M_joint6' type='revolute'>
+      <pose relative_to='maira7M_link5'>0 0.69999999999999996 0 0 0 4.8965276278067896e-12</pose>
+      <parent>maira7M_link5</parent>
+      <child>maira7M_link6</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-3.1415899999999999</lower>
+          <upper>3.1415899999999999</upper>
+          <effort>57</effort>
+          <velocity>3.8397000000000001</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='maira7M_link6'>
+      <pose relative_to='maira7M_joint6'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.02 -0.040000000000000001 -0.01 0 0 0</pose>
+        <mass>4.5</mass>
+        <inertia>
+          <ixx>0.023055249999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.010095979999999999</iyy>
+          <iyz>0</iyz>
+          <izz>0.023084830000000001</izz>
+        </inertia>
+      </inertial>
+      <collision name='maira7M_link6_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/collision/Link6_body.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name='maira7M_link6_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link6_body.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link6_visual_1'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link6_led.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link6_visual_2'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link6_ring.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link6_visual_3'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link6_sensors.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='maira7M_joint7' type='revolute'>
+      <pose relative_to='maira7M_link6'>0 0 0 0 0 -4.8965276278067896e-12</pose>
+      <parent>maira7M_link6</parent>
+      <child>maira7M_link7</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-3.1415899999999999</lower>
+          <upper>3.1415899999999999</upper>
+          <effort>37</effort>
+          <velocity>3.1415899999999999</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='maira7M_link7'>
+      <pose relative_to='maira7M_joint7'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-1.251683155301874e-19 0.16500000000000001 0.0020441537203597709 0 0 0</pose>
+        <mass>1.2230000000000001</mass>
+        <inertia>
+          <ixx>0.001408979615699094</ixx>
+          <ixy>3.009265538105056e-36</ixy>
+          <ixz>7.3411217058454904e-21</ixz>
+          <iyy>0.0017840896156991</iyy>
+          <iyz>-5.4210108624275222e-20</iyz>
+          <izz>0.001289089999999993</izz>
+        </inertia>
+      </inertial>
+      <collision name='maira7M_link7_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/collision/Link7_body.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='maira7M_link7_fixed_joint_lump__maira7M_camera_link_collision_1'>
+        <pose>0 0.16500000000000001 0.050000000000000003 -1.570796326794897 -1.5707963267948966 0</pose>
+        <geometry>
+          <box>
+            <size>0.040000000000000001 0.040000000000000001 0.040000000000000001</size>
+          </box>
+        </geometry>
+        <surface>
+          <contact>
+            <ode/>
+          </contact>
+          <friction>
+            <ode/>
+          </friction>
+        </surface>
+      </collision>
+      <visual name='maira7M_link7_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link7_body.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link7_visual_1'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>file:///home/zaryab_khan/maira_ws/install/share/neura_robot_description/maira7M/meshes/Link7_led.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <visual name='maira7M_link7_fixed_joint_lump__maira7M_camera_link_visual_2'>
+        <pose>0 0.16500000000000001 0.050000000000000003 -1.570796326794897 -1.5707963267948966 0</pose>
+        <geometry>
+          <box>
+            <size>0.040000000000000001 0.040000000000000001 0.040000000000000001</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <ambient>1 1 1 1</ambient>
+        </material>
+      </visual>
+      <sensor name='maira7M_camera' type='camera'>
+        <update_rate>30</update_rate>
+        <camera>
+          <horizontal_fov>1.0469999999999999</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.02</near>
+            <far>5</far>
+          </clip>
+        </camera>
+        <pose>-7.7037199999999994e-34 0.16500000000000001 0.050000000000000003 3.1415926535746808 -1.5707926535453185 1.570792653591518</pose>
+      </sensor>
+    
+    <sensor name="wrist_camera" type="camera">
+      <pose>0 0 0.05 0 0 0</pose>
+      <camera>
+        <horizontal_fov>1.047</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>5.0</far>
+        </clip>
+      </camera>
+      <always_on>true</always_on>
+      <update_rate>30</update_rate>
+      <visualize>true</visualize>
+    </sensor>
+    
+</link>
+    <frame name='maira7M_root_joint' attached_to='maira7M_root_link'>
+      <pose>0 0 0 0 0 1.5708</pose>
+    </frame>
+    <frame name='maira7M_link0' attached_to='maira7M_root_joint'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='maira7M_camera_joint' attached_to='maira7M_flange'>
+      <pose>0.050000000000000003 0 0.050000000000000003 0 0 0</pose>
+    </frame>
+    <frame name='maira7M_camera_link' attached_to='maira7M_camera_joint'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='maira7M_link7_to_flange' attached_to='maira7M_link7'>
+      <pose>0 0.115 0 -1.5707963267948957 -1.5707963267948966 0</pose>
+    </frame>
+    <frame name='maira7M_flange' attached_to='maira7M_link7_to_flange'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+  </model>
+</sdf>

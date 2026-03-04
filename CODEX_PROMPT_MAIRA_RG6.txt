@@ -1,0 +1,11 @@
+Context:
+- Workspace: /home/zaryab_khan/maira_ws
+- ROS 2 Jazzy + Gazebo Harmonic
+- Robot: MAiRA7M + RG6
+- Use golden path from RUNBOOK_MAIRA_RG6.md
+Rules:
+- Only one Gazebo instance at a time
+- Spawn from ~/maira_ws/generated/maira7m_rg6_full.urdf (not /tmp)
+- Ensure /robot_description exists before expecting /controller_manager
+Task:
+- If something fails, identify which step fails and propose the smallest fix with diffs.

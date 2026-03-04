@@ -1,0 +1,48 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="empty">
+
+    <!-- Core systems -->
+    <!-- Core systems -->
+    <plugin filename="libgz-sim8-physics-system.so.8.10.0" name="gz::sim::systems::Physics"/>
+    <plugin filename="libgz-sim8-user-commands-system.so.8.10.0" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="libgz-sim8-scene-broadcaster-system.so.8.10.0" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="libgz-sim8-logical-camera-system.so.8.10.0" name="gz::sim::systems::LogicalCamera"/>
+
+
+    <!-- These are the important ones for camera sensors -->
+
+    <!-- Light so camera sees something -->
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -1</direction>
+    </light>
+
+    <!-- Ground -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>
