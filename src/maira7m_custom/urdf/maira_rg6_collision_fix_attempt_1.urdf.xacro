@@ -1,0 +1,176 @@
+<?xml version="1.0"?>
+<robot name="maira7m_rg6" xmlns:xacro="http://wiki.ros.org/xacro">
+  <xacro:include filename="$(find neura_robot_description)/maira7M/urdf/maira7M_macro.xacro"/>
+
+  <xacro:property name="controllers_file" value="/home/zaryab_khan/maira_ws/config/maira_controllers.yaml"/>
+  <xacro:property name="gz_ros2_control_plugin" value="/opt/ros/jazzy/lib/libgz_ros2_control-system.so"/>
+  <xacro:property name="rg6_mx" value="0.0"/>
+  <xacro:property name="rg6_my" value="0.0"/>
+  <xacro:property name="rg6_mz" value="-0.16"/>
+  <xacro:property name="rg6_rr" value="0.0"/>
+  <xacro:property name="rg6_rp" value="-1.5708"/>
+  <xacro:property name="rg6_ry" value="0.0"/>
+
+  <xacro:maira7M_robot
+    prefix="maira7M_"
+    parameter_file_name="maira7M_kinematic_parameters_nominal"
+    dynamic_parameter_file_name="maira7M_dynamic_parameters_clean"
+    limits_file_name="maira7M_limits"/>
+
+  <link name="world"/>
+  <joint name="world_joint" type="fixed">
+    <parent link="world"/>
+    <child link="maira7M_root_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="rg6_base">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.2"/>
+      <inertia ixx="0.002" ixy="0" ixz="0" iyy="0.002" iyz="0" izz="0.002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rg6_description/meshes/visual/RG6_Base.STL" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.01" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.085 0.060 0.050"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="rg6_right_finger">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.01 0.025" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rg6_description/meshes/visual/RG6_right_finger.STL" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.03 0.045 0.09" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="rg6_left_finger">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.01 0.025" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rg6_description/meshes/visual/RG6_left_finger.STL" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.03 -0.045 0.09" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="rg6_right_finger_joint" type="prismatic">
+    <parent link="rg6_base"/>
+    <child link="rg6_right_finger"/>
+    <origin xyz="0 -0.04 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0.0" upper="0.035" effort="500" velocity="1.0"/>
+    <dynamics damping="0.2" friction="0.0"/>
+  </joint>
+
+  <joint name="rg6_left_finger_joint" type="fixed">
+    <parent link="rg6_base"/>
+    <child link="rg6_left_finger"/>
+    <origin xyz="0 0.04 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="rg6_grasp_frame">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1e-5"/>
+      <inertia ixx="1e-8" ixy="0" ixz="0" iyy="1e-8" iyz="0" izz="1e-8"/>
+    </inertial>
+  </link>
+
+  <joint name="rg6_grasp_frame_joint" type="fixed">
+    <parent link="rg6_base"/>
+    <child link="rg6_grasp_frame"/>
+    <origin xyz="0 0 0.055" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="rg6_mount_joint" type="fixed">
+    <parent link="maira7M_flange"/>
+    <child link="rg6_base"/>
+    <origin xyz="${rg6_mx} ${rg6_my} ${rg6_mz}" rpy="${rg6_rr} ${rg6_rp} ${rg6_ry}"/>
+  </joint>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <joint name="maira7M_joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint4">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint5">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint6">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint7">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rg6_right_finger_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="${gz_ros2_control_plugin}" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>${controllers_file}</parameters>
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+    </plugin>
+  </gazebo>
+</robot>
