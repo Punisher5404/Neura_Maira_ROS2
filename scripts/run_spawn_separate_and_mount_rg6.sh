@@ -6,6 +6,7 @@ LOG_FILE=/tmp/maira_rg6_mount_test.log
 exec > >(tee -a "$LOG_FILE") 2>&1
 
 ROOT_DIR="/home/zaryab_khan/maira_ws"
+MOUNT_WORLD="$ROOT_DIR/worlds/maira_rg6_mount_world.sdf"
 MAIRA_URDF_SRC="$ROOT_DIR/generated/maira7m_only_stable.urdf"
 RG6_URDF_SRC_DEFAULT="$ROOT_DIR/generated/rg6_mesh.urdf"
 RG6_URDF_SRC_FALLBACK="$ROOT_DIR/generated/rg6_standalone.urdf"
@@ -25,6 +26,10 @@ echo "[$(date -Is)] DEMO_MODE=$DEMO_MODE PAUSE_AFTER_ATTACH=$PAUSE_AFTER_ATTACH 
 
 if [[ ! -f "$MAIRA_URDF_SRC" ]]; then
   echo "ERROR: Missing MAiRA URDF: $MAIRA_URDF_SRC"
+  exit 1
+fi
+if [[ ! -f "$MOUNT_WORLD" ]]; then
+  echo "ERROR: Missing mount world: $MOUNT_WORLD"
   exit 1
 fi
 
@@ -187,6 +192,127 @@ report_rg6_visual_issues() {
   return 0
 }
 
+print_mount_topics() {
+  echo "[$(date -Is)] Detachable-joint topics:"
+  gz topic -l | grep -E "/maira_rg6_mount/(state|attach|detach)" | head -n 30 || true
+}
+
+wait_attach_state_true() {
+  local dump="${1:-}"
+  local own_dump=0
+  if [[ -z "$dump" ]]; then
+    dump=$(mktemp)
+    own_dump=1
+    timeout 5s gz topic -e --json-output -t /maira_rg6_mount/state >"$dump" 2>/dev/null || true
+  fi
+  python3 - "$dump" <<'PY'
+import json
+import sys
+
+def is_attached_msg(obj):
+    if isinstance(obj, dict):
+        # Most common variants: {"data":"attached"} or {"attached":true}
+        if "data" in obj:
+            v = obj["data"]
+            if isinstance(v, bool):
+                return v
+            if isinstance(v, str):
+                return v.strip().lower() == "attached"
+        if "attached" in obj and isinstance(obj["attached"], bool):
+            return obj["attached"]
+        for vv in obj.values():
+            if is_attached_msg(vv):
+                return True
+    if isinstance(obj, list):
+        return any(is_attached_msg(v) for v in obj)
+    return False
+
+path = sys.argv[1]
+seen = False
+with open(path, "r", encoding="utf-8") as f:
+    for line in f:
+        line = line.strip()
+        if not line:
+            continue
+        seen = True
+        try:
+            obj = json.loads(line)
+        except Exception:
+            continue
+        if is_attached_msg(obj):
+            print("attached state observed")
+            sys.exit(0)
+
+if not seen:
+    print("no state messages received")
+else:
+    print("state messages received but no attached state")
+sys.exit(1)
+PY
+  local rc=$?
+  if [[ "$own_dump" == "1" ]]; then
+    rm -f "$dump"
+  fi
+  return $rc
+}
+
+discover_pose_name() {
+  local dump
+  dump=$(mktemp)
+  if ! timeout 8s gz topic -e -n 1 --json-output -t /world/empty/pose/info >"$dump" 2>/dev/null; then
+    rm -f "$dump"
+    return 1
+  fi
+  python3 - "$dump" "$@" <<'PY'
+import json
+import sys
+
+path = sys.argv[1]
+cands = sys.argv[2:]
+with open(path, "r", encoding="utf-8") as f:
+    obj = json.load(f)
+names = {p.get("name", "") for p in obj.get("pose", [])}
+for c in cands:
+    if c in names:
+        print(c)
+        sys.exit(0)
+sys.exit(1)
+PY
+  local rc=$?
+  rm -f "$dump"
+  return $rc
+}
+
+sample_pose_xyz_by_name() {
+  local name="$1"
+  local dump
+  dump=$(mktemp)
+  if ! timeout 8s gz topic -e -n 1 --json-output -t /world/empty/pose/info >"$dump" 2>/dev/null; then
+    rm -f "$dump"
+    return 1
+  fi
+  python3 - "$dump" "$name" <<'PY'
+import json
+import sys
+
+path, name = sys.argv[1], sys.argv[2]
+with open(path, "r", encoding="utf-8") as f:
+    obj = json.load(f)
+for p in obj.get("pose", []):
+    if p.get("name", "") == name:
+        pos = p.get("position", {})
+        x = float(pos.get("x", 0.0))
+        y = float(pos.get("y", 0.0))
+        z = float(pos.get("z", 0.0))
+        print(f"{x} {y} {z}")
+        sys.exit(0)
+sys.exit(1)
+PY
+  local rc=$?
+  rm -f "$dump"
+  return $rc
+}
+
 safe_kill_old
 
 # Runtime copies only; tracked source files remain unchanged.
@@ -234,6 +360,7 @@ fi
 sed -i "s#<robot_param_node>robot_state_publisher</robot_param_node>#<robot_param_node>robot_state_publisher_maira</robot_param_node>#g" "$MAIRA_URDF_RT"
 sed -i "0,/<plugin filename=\"\/opt\/ros\/jazzy\/lib\/libgz_ros2_control-system.so\" name=\"gz_ros2_control::GazeboSimROS2ControlPlugin\">/s//&\\n      <ros><namespace>\\/maira7m_sep<\\/namespace><\\/ros>/" "$MAIRA_URDF_RT"
 sed -i "s#<parameters>${MAIRA_CTRL_YAML}</parameters>#<parameters>${MAIRA_CTRL_RT}</parameters>#g" "$MAIRA_URDF_RT"
+sed -i "/<\\/robot>/i\\  <gazebo>\\n    <plugin filename=\"gz-sim-detachable-joint-system\" name=\"gz::sim::systems::DetachableJoint\">\\n      <parent_link>maira7M_link7<\\/parent_link>\\n      <child_model>rg6_sep<\\/child_model>\\n      <child_link>rg6_base<\\/child_link>\\n      <attach_topic>\\/maira_rg6_mount\\/attach<\\/attach_topic>\\n      <detach_topic>\\/maira_rg6_mount\\/detach<\\/detach_topic>\\n      <output_topic>\\/maira_rg6_mount\\/state<\\/output_topic>\\n    <\\/plugin>\\n  <\\/gazebo>" "$MAIRA_URDF_RT"
 
 if grep -q "<robot_param_node>robot_state_publisher</robot_param_node>" "$RG6_URDF_RT"; then
   sed -i "s#<robot_param_node>robot_state_publisher</robot_param_node>#<robot_param_node>robot_state_publisher_rg6</robot_param_node>#g" "$RG6_URDF_RT"
@@ -251,10 +378,7 @@ if grep -q "package://rg6_description/" "$RG6_URDF_RT"; then
   sed -i "s#package://rg6_description/#${ROOT_DIR}/src/rg6_description/#g" "$RG6_URDF_RT"
 fi
 
-# Inject detachable mount system under MAiRA model.
-sed -i "/<\\/gazebo>/i\\    <plugin filename=\"gz-sim-detachable-joint-system\" name=\"gz::sim::systems::DetachableJoint\">\\n      <parent_link>maira7M_flange<\\/parent_link>\\n      <child_model>rg6_sep<\\/child_model>\\n      <child_link>rg6_base<\\/child_link>\\n      <detach_topic>\\/maira_rg6_mount\\/detach<\\/detach_topic>\\n      <attach_topic>\\/maira_rg6_mount\\/attach<\\/attach_topic>\\n      <output_topic>\\/maira_rg6_mount\\/state<\\/output_topic>\\n    <\\/plugin>" "$MAIRA_URDF_RT"
-
-GZ_CMD=${GZ_CMD:-"gz sim -r empty.sdf"}
+GZ_CMD=${GZ_CMD:-"gz sim -r $MOUNT_WORLD"}
 echo "[$(date -Is)] Launching Gazebo: $GZ_CMD"
 bash -lc "$GZ_CMD" > "$GZ_LOG" 2>&1 &
 GZ_PID=$!
@@ -276,14 +400,60 @@ ros2 run robot_state_publisher robot_state_publisher "$RG6_URDF_RT" \
 RSP_RG6_PID=$!
 sleep 2
 
-echo "[$(date -Is)] Spawning RG6 entity rg6_sep at x=0.6"
-ros2 run ros_gz_sim create -name rg6_sep -x 0.6 -y 0.0 -z 0.5 -file "$RG6_URDF_RT"
+PARENT_SPAWN_NAME=$(discover_pose_name "maira7M_link7" "maira7m_sep::maira7M_link7" "maira7M_flange" "maira7m_sep::maira7M_flange" || true)
+RG6_SPAWN_X="0.0"
+RG6_SPAWN_Y="0.0"
+RG6_SPAWN_Z="0.8"
+if [[ -n "${PARENT_SPAWN_NAME:-}" ]]; then
+  PARENT_SPAWN_POSE=$(sample_pose_xyz_by_name "$PARENT_SPAWN_NAME" || true)
+  if [[ -n "${PARENT_SPAWN_POSE:-}" ]]; then
+    read -r RG6_SPAWN_X RG6_SPAWN_Y PARENT_Z <<<"$PARENT_SPAWN_POSE"
+    RG6_SPAWN_Z=$(python3 - "$PARENT_Z" <<'PY'
+import sys
+print(float(sys.argv[1]) + 0.03)
+PY
+)
+  fi
+fi
+echo "[$(date -Is)] Spawning RG6 entity rg6_sep near MAiRA wrist: x=$RG6_SPAWN_X y=$RG6_SPAWN_Y z=$RG6_SPAWN_Z"
+ros2 run ros_gz_sim create -name rg6_sep -x "$RG6_SPAWN_X" -y "$RG6_SPAWN_Y" -z "$RG6_SPAWN_Z" -file "$RG6_URDF_RT"
 
 sleep 2
 report_rg6_visual_issues || true
 
+MOUNT_TOPICS=$(gz topic -l | grep -E "/maira_rg6_mount/(state|attach|detach)" | head -n 30 || true)
+echo "[$(date -Is)] Detachable-joint topic snapshot:"
+printf '%s\n' "$MOUNT_TOPICS"
+if [[ -z "${MOUNT_TOPICS// }" ]]; then
+  echo "ERROR: DetachableJoint topics are missing. Plugin not loaded."
+  exit 1
+fi
+if ! grep -q "/maira_rg6_mount/attach" <<<"$MOUNT_TOPICS"; then
+  echo "ERROR: Missing /maira_rg6_mount/attach topic. Plugin not ready for attach commands."
+  exit 1
+fi
+if ! grep -q "/maira_rg6_mount/state" <<<"$MOUNT_TOPICS"; then
+  echo "ERROR: Missing /maira_rg6_mount/state topic. Plugin state channel unavailable."
+  exit 1
+fi
+
 echo "[$(date -Is)] Mounting RG6 to MAiRA flange via DetachableJoint attach topic"
+ATTACH_STATE_DUMP=$(mktemp)
+(timeout 5s gz topic -e --json-output -t /maira_rg6_mount/state >"$ATTACH_STATE_DUMP" 2>/dev/null) &
+ATTACH_STATE_PID=$!
+sleep 0.5
+gz topic -t /maira_rg6_mount/detach -m gz.msgs.Empty -p 'unused: true' || true
+sleep 1
 gz topic -t /maira_rg6_mount/attach -m gz.msgs.Empty -p 'unused: true'
+wait "$ATTACH_STATE_PID" || true
+if ! wait_attach_state_true "$ATTACH_STATE_DUMP"; then
+  echo "ERROR: Attach state did not report attached status within 5s"
+  rm -f "$ATTACH_STATE_DUMP"
+  exit 1
+fi
+rm -f "$ATTACH_STATE_DUMP"
+echo "[$(date -Is)] Attach state confirmed. Letting physics settle for 2s."
+sleep 2
 
 if [[ "$PAUSE_AFTER_ATTACH" == "1" ]]; then
   echo "[$(date -Is)] PAUSE_AFTER_ATTACH=1: Pausing 30s for screenshots"
@@ -319,6 +489,21 @@ if [[ -z "${MAIRA_JS_TOPIC:-}" ]]; then
   MAIRA_JS_TOPIC="/maira7m_sep/joint_states"
 fi
 
+FLANGE_POSE_NAME=$(discover_pose_name "maira7m_sep::maira7M_flange" "maira7M_flange" "maira7m_sep::maira7M_link7" "maira7M_link7" || true)
+RG6_POSE_NAME=$(discover_pose_name "rg6_sep" "rg6_sep::rg6_base" "rg6_base" || true)
+if [[ -z "${FLANGE_POSE_NAME:-}" || -z "${RG6_POSE_NAME:-}" ]]; then
+  echo "ERROR: Could not discover pose names for flange or RG6 in /world/empty/pose/info"
+  exit 1
+fi
+echo "[$(date -Is)] Pose tracking names: flange='$FLANGE_POSE_NAME' rg6='$RG6_POSE_NAME'"
+RG6_POSE_BEFORE=$(sample_pose_xyz_by_name "$RG6_POSE_NAME" || true)
+FLANGE_POSE_BEFORE=$(sample_pose_xyz_by_name "$FLANGE_POSE_NAME" || true)
+if [[ -z "${RG6_POSE_BEFORE:-}" || -z "${FLANGE_POSE_BEFORE:-}" ]]; then
+  echo "ERROR: Could not sample initial poses for RG6/flange"
+  exit 1
+fi
+echo "[$(date -Is)] Initial poses: rg6=[$RG6_POSE_BEFORE] flange=[$FLANGE_POSE_BEFORE]"
+
 MAIRA_J1_BEFORE=$(joint_pos_from_topic "$MAIRA_JS_TOPIC" maira7M_joint1 || echo "nan")
 echo "[$(date -Is)] MAiRA joint1 before: $MAIRA_J1_BEFORE (topic: $MAIRA_JS_TOPIC)"
 echo "[$(date -Is)] MAiRA joint_states snapshot BEFORE motion:"
@@ -333,6 +518,9 @@ sleep 6
 
 MAIRA_J1_AT_POSE=$(joint_pos_from_topic "$MAIRA_JS_TOPIC" maira7M_joint1 || echo "nan")
 echo "[$(date -Is)] MAiRA joint1 at visible pose: $MAIRA_J1_AT_POSE"
+RG6_POSE_AT_POSE=$(sample_pose_xyz_by_name "$RG6_POSE_NAME" || true)
+FLANGE_POSE_AT_POSE=$(sample_pose_xyz_by_name "$FLANGE_POSE_NAME" || true)
+echo "[$(date -Is)] Pose at visible arm pose: rg6=[$RG6_POSE_AT_POSE] flange=[$FLANGE_POSE_AT_POSE]"
 
 echo "[$(date -Is)] Returning MAiRA to home pose: $HOME_POSE"
 ros2 topic pub --once "$ARM_TRAJ_TOPIC" trajectory_msgs/msg/JointTrajectory "{joint_names: [maira7M_joint1, maira7M_joint2, maira7M_joint3, maira7M_joint4, maira7M_joint5, maira7M_joint6, maira7M_joint7], points: [{positions: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], time_from_start: {sec: 5, nanosec: 0}}]}" >/dev/null
@@ -391,6 +579,7 @@ echo "[$(date -Is)] RG6 finger after:  $RG6_AFTER"
 
 MAIRA_MOVED=FAIL
 RG6_MOVED=FAIL
+RG6_FOLLOWS_MAIRA=FAIL
 NO_FATAL_GZ=PASS
 
 if python3 - "$MAIRA_J1_BEFORE" "$MAIRA_J1_AT_POSE" <<'PY'
@@ -424,6 +613,38 @@ then
   RG6_MOVED=PASS
 fi
 
+if python3 - "$RG6_POSE_BEFORE" "$RG6_POSE_AT_POSE" "$FLANGE_POSE_BEFORE" "$FLANGE_POSE_AT_POSE" <<'PY'
+import math
+import sys
+
+def parse_xyz(s):
+    v = [float(x) for x in s.split()]
+    if len(v) != 3:
+        raise ValueError("xyz length")
+    return v
+
+def dist(a, b):
+    return math.sqrt(sum((a[i] - b[i]) ** 2 for i in range(3)))
+
+try:
+    rg6_b = parse_xyz(sys.argv[1])
+    rg6_p = parse_xyz(sys.argv[2])
+    flg_b = parse_xyz(sys.argv[3])
+    flg_p = parse_xyz(sys.argv[4])
+    rg6_delta = dist(rg6_b, rg6_p)
+    flange_delta = dist(flg_b, flg_p)
+    at_pose_sep = dist(rg6_p, flg_p)
+    ok = flange_delta > 0.05 and rg6_delta > 0.05 and at_pose_sep < 0.45 and abs(rg6_delta - flange_delta) < 0.40
+except Exception:
+    ok = False
+
+print("PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)
+PY
+then
+  RG6_FOLLOWS_MAIRA=PASS
+fi
+
 if grep -Eiq "fatal|segmentation fault|assertion.*failed" "$GZ_LOG"; then
   NO_FATAL_GZ=FAIL
 fi
@@ -432,6 +653,7 @@ echo
 echo "========== MOUNT TEST SUMMARY =========="
 echo "MAiRA arm moved (joint1 changed): $MAIRA_MOVED"
 echo "RG6 joint moved (finger changed):   $RG6_MOVED"
+echo "RG6 follows MAiRA flange motion:    $RG6_FOLLOWS_MAIRA"
 echo "No fatal Gazebo errors:             $NO_FATAL_GZ"
 echo "Log file: $LOG_FILE"
 echo "Gazebo log: $GZ_LOG"
@@ -444,7 +666,7 @@ fi
 echo
 echo "Visual verification hints:"
 echo "1) In Gazebo entity tree, click model 'maira7m_sep' then link 'maira7M_flange'."
-echo "2) Model 'rg6_sep' should appear mounted at/near maira7M_flange (spawned with initial +x offset before attach)."
+echo "2) Model 'rg6_sep' should appear mounted at/near maira7M_flange and move with MAiRA arm motion."
 echo "3) Replay motion by re-running trajectory command to /maira7m_sep/arm_controller/joint_trajectory if needed."
 
 if [[ "$KEEP_OPEN_SEC" =~ ^[0-9]+$ ]] && (( KEEP_OPEN_SEC > 0 )); then
@@ -455,13 +677,13 @@ fi
 if [[ "$DEMO_MODE" == "1" ]]; then
   disown "$GZ_PID" "$RSP_MAIRA_PID" "$RSP_RG6_PID" >/dev/null 2>&1 || true
   echo "[$(date -Is)] DEMO_MODE=1 complete: leaving Gazebo + ROS processes running."
-  if [[ "$MAIRA_MOVED" == "PASS" && "$RG6_MOVED" == "PASS" && "$NO_FATAL_GZ" == "PASS" ]]; then
+  if [[ "$MAIRA_MOVED" == "PASS" && "$RG6_FOLLOWS_MAIRA" == "PASS" && "$NO_FATAL_GZ" == "PASS" ]]; then
     exit 0
   fi
   exit 2
 fi
 
-if [[ "$MAIRA_MOVED" == "PASS" && "$RG6_MOVED" == "PASS" && "$NO_FATAL_GZ" == "PASS" ]]; then
+if [[ "$MAIRA_MOVED" == "PASS" && "$RG6_FOLLOWS_MAIRA" == "PASS" && "$NO_FATAL_GZ" == "PASS" ]]; then
   exit 0
 fi
 exit 2
