@@ -1,0 +1,54 @@
+gz_ros_control:
+  ros__parameters:
+    position_proportional_gain: 1.0
+
+controller_manager:
+  ros__parameters:
+    update_rate: 125
+    position_proportional_gain: 1.0
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    rg6_reference_controller:
+      type: position_controllers/JointGroupPositionController
+
+arm_controller:
+  ros__parameters:
+    joints:
+      - maira7M_joint1
+      - maira7M_joint2
+      - maira7M_joint3
+      - maira7M_joint4
+      - maira7M_joint5
+      - maira7M_joint6
+      - maira7M_joint7
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    constraints:
+      goal_time: 5.0
+      stopped_velocity_tolerance: 0.05
+      maira7M_joint1: {trajectory: 5.0, goal: 0.12}
+      maira7M_joint2: {trajectory: 5.0, goal: 0.12}
+      maira7M_joint3: {trajectory: 5.0, goal: 0.12}
+      maira7M_joint4: {trajectory: 5.0, goal: 0.12}
+      maira7M_joint5: {trajectory: 5.0, goal: 0.12}
+      maira7M_joint6: {trajectory: 5.0, goal: 0.12}
+      maira7M_joint7: {trajectory: 5.0, goal: 0.12}
+
+rg6_reference_controller:
+  ros__parameters:
+    joints:
+      - rg6_joint
+      - rg6_mirror_joint
+      - rg6_finger_1_truss_arm_joint
+      - rg6_finger_1_safety_shield_joint
+      - rg6_finger_1_finger_tip_joint
+      - rg6_finger_2_truss_arm_joint
+      - rg6_finger_2_safety_shield_joint
+      - rg6_finger_2_finger_tip_joint
+    command_interfaces:
+      - position

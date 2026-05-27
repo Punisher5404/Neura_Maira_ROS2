@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+install_prefix="$(cd "${script_dir}/../.." && pwd)"
+workspace_root="$(dirname "${install_prefix}")"
+venv_python="${workspace_root}/.venv/bin/python"
+
+if [[ ! -x "${venv_python}" ]]; then
+  echo "Missing workspace venv interpreter: ${venv_python}" >&2
+  echo "Run ${workspace_root}/src/maira_tool_handover/scripts/setup_workspace_venv.sh first." >&2
+  exit 1
+fi
+
+exec "${venv_python}" -m maira_tool_handover.publish_tool_request_node "$@"

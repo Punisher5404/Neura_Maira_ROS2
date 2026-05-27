@@ -17,6 +17,25 @@ DEMO_MODE="${DEMO_MODE:-1}"
 PAUSE_AFTER_ATTACH="${PAUSE_AFTER_ATTACH:-0}"
 KEEP_OPEN_SEC="${KEEP_OPEN_SEC:-0}"
 
+# Active flange-targeted mount transform for the separate-entity attach flow.
+# The detachable joint preserves the child pose at attach time, so these values
+# define the effective final RG6 mount by controlling the spawn pose of rg6_sep.
+# The MAiRA plugin still attaches to maira7M_link7, but this script composes the
+# fixed link7->flange transform first so the RG6 is aligned to the real flange.
+LINK7_TO_FLANGE_X="${LINK7_TO_FLANGE_X:-0.0}"
+LINK7_TO_FLANGE_Y="${LINK7_TO_FLANGE_Y:-0.115}"
+LINK7_TO_FLANGE_Z="${LINK7_TO_FLANGE_Z:-0.0}"
+LINK7_TO_FLANGE_R="${LINK7_TO_FLANGE_R:--1.5707963267948966}"
+LINK7_TO_FLANGE_P="${LINK7_TO_FLANGE_P:--1.5707963267948966}"
+LINK7_TO_FLANGE_YAW="${LINK7_TO_FLANGE_YAW:-0.0}"
+
+RG6_FLANGE_X="${RG6_FLANGE_X:--0.0463501}"
+RG6_FLANGE_Y="${RG6_FLANGE_Y:--0.037757175}"
+RG6_FLANGE_Z="${RG6_FLANGE_Z:--0.042629757}"
+RG6_FLANGE_R="${RG6_FLANGE_R:-0.0}"
+RG6_FLANGE_P="${RG6_FLANGE_P:--1.5707963267948966}"
+RG6_FLANGE_YAW="${RG6_FLANGE_YAW:--1.5707963267948966}"
+
 GZ_LOG=/tmp/maira_rg6_gz_sim.log
 RSP_MAIRA_LOG=/tmp/rsp_maira.log
 RSP_RG6_LOG=/tmp/rsp_rg6.log
@@ -313,6 +332,111 @@ PY
   return $rc
 }
 
+sample_pose_se3_by_name() {
+  local name="$1"
+  local dump
+  dump=$(mktemp)
+  if ! timeout 8s gz topic -e -n 1 --json-output -t /world/empty/pose/info >"$dump" 2>/dev/null; then
+    rm -f "$dump"
+    return 1
+  fi
+  python3 - "$dump" "$name" <<'PY'
+import json
+import sys
+
+path, name = sys.argv[1], sys.argv[2]
+with open(path, "r", encoding="utf-8") as f:
+    obj = json.load(f)
+for p in obj.get("pose", []):
+    if p.get("name", "") == name:
+        pos = p.get("position", {})
+        rot = p.get("orientation", {})
+        print(
+            f"{float(pos.get('x', 0.0))} "
+            f"{float(pos.get('y', 0.0))} "
+            f"{float(pos.get('z', 0.0))} "
+            f"{float(rot.get('x', 0.0))} "
+            f"{float(rot.get('y', 0.0))} "
+            f"{float(rot.get('z', 0.0))} "
+            f"{float(rot.get('w', 1.0))}"
+        )
+        sys.exit(0)
+sys.exit(1)
+PY
+  local rc=$?
+  rm -f "$dump"
+  return $rc
+}
+
+compose_spawn_pose_from_parent() {
+  python3 - "$@" <<'PY'
+import math
+import sys
+
+px, py, pz, qx, qy, qz, qw, lx, ly, lz, rr, rp, ry = map(float, sys.argv[1:])
+
+def quat_to_matrix(x, y, z, w):
+    xx, yy, zz = x * x, y * y, z * z
+    xy, xz, yz = x * y, x * z, y * z
+    wx, wy, wz = w * x, w * y, w * z
+    return [
+        [1 - 2 * (yy + zz), 2 * (xy - wz), 2 * (xz + wy)],
+        [2 * (xy + wz), 1 - 2 * (xx + zz), 2 * (yz - wx)],
+        [2 * (xz - wy), 2 * (yz + wx), 1 - 2 * (xx + yy)],
+    ]
+
+def rpy_to_matrix(r, p, y):
+    cr, sr = math.cos(r), math.sin(r)
+    cp, sp = math.cos(p), math.sin(p)
+    cy, sy = math.cos(y), math.sin(y)
+    return [
+        [cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+        [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+        [-sp, cp * sr, cp * cr],
+    ]
+
+def matmul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+def matvec(a, v):
+    return [sum(a[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+def matrix_to_rpy(r):
+    pitch = math.atan2(-r[2][0], math.sqrt(r[0][0] ** 2 + r[1][0] ** 2))
+    if abs(abs(pitch) - math.pi / 2) < 1e-6:
+      roll = 0.0
+      yaw = math.atan2(-r[0][1], r[1][1])
+    else:
+      roll = math.atan2(r[2][1], r[2][2])
+      yaw = math.atan2(r[1][0], r[0][0])
+    return roll, pitch, yaw
+
+parent_r = quat_to_matrix(qx, qy, qz, qw)
+local_r = rpy_to_matrix(rr, rp, ry)
+world_r = matmul(parent_r, local_r)
+dx, dy, dz = matvec(parent_r, [lx, ly, lz])
+roll, pitch, yaw = matrix_to_rpy(world_r)
+print(f"{px + dx} {py + dy} {pz + dz} {roll} {pitch} {yaw}")
+PY
+}
+
+rpy_to_quat() {
+  python3 - "$@" <<'PY'
+import math
+import sys
+
+r, p, y = map(float, sys.argv[1:])
+cr, sr = math.cos(r / 2.0), math.sin(r / 2.0)
+cp, sp = math.cos(p / 2.0), math.sin(p / 2.0)
+cy, sy = math.cos(y / 2.0), math.sin(y / 2.0)
+qx = sr * cp * cy - cr * sp * sy
+qy = cr * sp * cy + sr * cp * sy
+qz = cr * cp * sy - sr * sp * cy
+qw = cr * cp * cy + sr * sp * sy
+print(f"{qx} {qy} {qz} {qw}")
+PY
+}
+
 safe_kill_old
 
 # Runtime copies only; tracked source files remain unchanged.
@@ -351,8 +475,10 @@ if [[ -s "$RG6_CTRL_RT" ]]; then
   ros__parameters:
     joints:
       - rg6_right_finger_joint
-    command_interfaces:
-      - position
+      - rg6_left_finger_joint
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_partial_joints_goal: false
 YAML
 fi
 
@@ -369,7 +495,7 @@ if grep -q "libgz_ros2_control-system.so" "$RG6_URDF_RT"; then
   sed -i "0,/<plugin filename=\"\/opt\/ros\/jazzy\/lib\/libgz_ros2_control-system.so\" name=\"gz_ros2_control::GazeboSimROS2ControlPlugin\">/s//&\\n      <ros><namespace>\\/rg6_sep<\\/namespace><\\/ros>/" "$RG6_URDF_RT"
   sed -i "s#<parameters>${RG6_CTRL_YAML}</parameters>#<parameters>${RG6_CTRL_RT}</parameters>#g" "$RG6_URDF_RT"
 else
-  sed -i "/<\\/robot>/i\\  <ros2_control name=\"GazeboSimSystem\" type=\"system\">\\n    <hardware>\\n      <plugin>gz_ros2_control/GazeboSimSystem</plugin>\\n    </hardware>\\n    <joint name=\"rg6_right_finger_joint\">\\n      <command_interface name=\"position\"/>\\n      <state_interface name=\"position\"/>\\n      <state_interface name=\"velocity\"/>\\n    </joint>\\n  </ros2_control>\\n  <gazebo>\\n    <plugin filename=\"/opt/ros/jazzy/lib/libgz_ros2_control-system.so\" name=\"gz_ros2_control::GazeboSimROS2ControlPlugin\">\\n      <ros><namespace>/rg6_sep</namespace></ros>\\n      <parameters>${RG6_CTRL_RT}</parameters>\\n      <robot_param>robot_description</robot_param>\\n      <robot_param_node>robot_state_publisher_rg6</robot_param_node>\\n    </plugin>\\n  </gazebo>" "$RG6_URDF_RT"
+  sed -i "/<\\/robot>/i\\  <ros2_control name=\"GazeboSimSystem\" type=\"system\">\\n    <hardware>\\n      <plugin>gz_ros2_control/GazeboSimSystem</plugin>\\n    </hardware>\\n    <joint name=\"rg6_right_finger_joint\">\\n      <command_interface name=\"position\"/>\\n      <state_interface name=\"position\"/>\\n      <state_interface name=\"velocity\"/>\\n    </joint>\\n    <joint name=\"rg6_left_finger_joint\">\\n      <command_interface name=\"position\"/>\\n      <state_interface name=\"position\"/>\\n      <state_interface name=\"velocity\"/>\\n    </joint>\\n  </ros2_control>\\n  <gazebo>\\n    <plugin filename=\"/opt/ros/jazzy/lib/libgz_ros2_control-system.so\" name=\"gz_ros2_control::GazeboSimROS2ControlPlugin\">\\n      <ros><namespace>/rg6_sep</namespace></ros>\\n      <parameters>${RG6_CTRL_RT}</parameters>\\n      <robot_param>robot_description</robot_param>\\n      <robot_param_node>robot_state_publisher_rg6</robot_param_node>\\n    </plugin>\\n  </gazebo>" "$RG6_URDF_RT"
 fi
 
 # Automatic RG6 visual fix: package://rg6_description -> absolute path for Gazebo Harmonic reliability.
@@ -404,19 +530,36 @@ PARENT_SPAWN_NAME=$(discover_pose_name "maira7M_link7" "maira7m_sep::maira7M_lin
 RG6_SPAWN_X="0.0"
 RG6_SPAWN_Y="0.0"
 RG6_SPAWN_Z="0.8"
+RG6_SPAWN_R="0.0"
+RG6_SPAWN_P="0.0"
+RG6_SPAWN_YAW="0.0"
 if [[ -n "${PARENT_SPAWN_NAME:-}" ]]; then
-  PARENT_SPAWN_POSE=$(sample_pose_xyz_by_name "$PARENT_SPAWN_NAME" || true)
+  PARENT_SPAWN_POSE=$(sample_pose_se3_by_name "$PARENT_SPAWN_NAME" || true)
   if [[ -n "${PARENT_SPAWN_POSE:-}" ]]; then
-    read -r RG6_SPAWN_X RG6_SPAWN_Y PARENT_Z <<<"$PARENT_SPAWN_POSE"
-    RG6_SPAWN_Z=$(python3 - "$PARENT_Z" <<'PY'
-import sys
-print(float(sys.argv[1]) + 0.03)
-PY
-)
+    read -r PX PY PZ QX QY QZ QW <<<"$PARENT_SPAWN_POSE"
+    # Pose discovery usually returns maira7M_link7 because the flange link has no
+    # visuals. Compose the fixed link7->flange transform first, then the tuned
+    # flange->rg6 mount transform so the child lands on the true flange geometry.
+    FLANGE_POSE=$(compose_spawn_pose_from_parent \
+      "$PX" "$PY" "$PZ" "$QX" "$QY" "$QZ" "$QW" \
+      "$LINK7_TO_FLANGE_X" "$LINK7_TO_FLANGE_Y" "$LINK7_TO_FLANGE_Z" \
+      "$LINK7_TO_FLANGE_R" "$LINK7_TO_FLANGE_P" "$LINK7_TO_FLANGE_YAW")
+    read -r FX FY FZ FR FP FYAW <<<"$FLANGE_POSE"
+    FLANGE_QUAT=$(rpy_to_quat "$FR" "$FP" "$FYAW")
+    read -r FQX FQY FQZ FQW <<<"$FLANGE_QUAT"
+    RG6_SPAWN_POSE=$(compose_spawn_pose_from_parent \
+      "$FX" "$FY" "$FZ" "$FQX" "$FQY" "$FQZ" "$FQW" \
+      "$RG6_FLANGE_X" "$RG6_FLANGE_Y" "$RG6_FLANGE_Z" \
+      "$RG6_FLANGE_R" "$RG6_FLANGE_P" "$RG6_FLANGE_YAW")
+    read -r RG6_SPAWN_X RG6_SPAWN_Y RG6_SPAWN_Z RG6_SPAWN_R RG6_SPAWN_P RG6_SPAWN_YAW <<<"$RG6_SPAWN_POSE"
   fi
 fi
-echo "[$(date -Is)] Spawning RG6 entity rg6_sep near MAiRA wrist: x=$RG6_SPAWN_X y=$RG6_SPAWN_Y z=$RG6_SPAWN_Z"
-ros2 run ros_gz_sim create -name rg6_sep -x "$RG6_SPAWN_X" -y "$RG6_SPAWN_Y" -z "$RG6_SPAWN_Z" -file "$RG6_URDF_RT"
+echo "[$(date -Is)] Active RG6 mount path: DetachableJoint parent=maira7M_link7 child=rg6_base; flange-target xyz=[$RG6_FLANGE_X $RG6_FLANGE_Y $RG6_FLANGE_Z] rpy=[$RG6_FLANGE_R $RG6_FLANGE_P $RG6_FLANGE_YAW]"
+echo "[$(date -Is)] Spawning RG6 entity rg6_sep with computed world pose: x=$RG6_SPAWN_X y=$RG6_SPAWN_Y z=$RG6_SPAWN_Z R=$RG6_SPAWN_R P=$RG6_SPAWN_P Y=$RG6_SPAWN_YAW"
+ros2 run ros_gz_sim create -name rg6_sep \
+  -x "$RG6_SPAWN_X" -y "$RG6_SPAWN_Y" -z "$RG6_SPAWN_Z" \
+  -R "$RG6_SPAWN_R" -P "$RG6_SPAWN_P" -Y "$RG6_SPAWN_YAW" \
+  -file "$RG6_URDF_RT"
 
 sleep 2
 report_rg6_visual_issues || true
@@ -455,13 +598,13 @@ rm -f "$ATTACH_STATE_DUMP"
 echo "[$(date -Is)] Attach state confirmed. Letting physics settle for 2s."
 sleep 2
 
-if [[ "$PAUSE_AFTER_ATTACH" == "1" ]]; then
-  echo "[$(date -Is)] PAUSE_AFTER_ATTACH=1: Pausing 30s for screenshots"
-  sleep 30
-fi
-
 CM_MAIRA_CANDIDATES=(
   /maira7m_sep/controller_manager
+  /controller_manager
+)
+
+CM_RG6_CANDIDATES=(
+  /rg6_sep/controller_manager
   /controller_manager
 )
 
@@ -487,6 +630,36 @@ sleep 2
 MAIRA_JS_TOPIC=$(pick_joint_states_topic_for_joint maira7M_joint1 || true)
 if [[ -z "${MAIRA_JS_TOPIC:-}" ]]; then
   MAIRA_JS_TOPIC="/maira7m_sep/joint_states"
+fi
+
+echo "[$(date -Is)] Spawning RG6 gripper controllers"
+RG6_CM=$(spawn_controller_with_candidates gripper_controller "${CM_RG6_CANDIDATES[@]}" || true)
+if [[ -z "${RG6_CM:-}" ]]; then
+  echo "ERROR: Could not spawn gripper_controller for RG6"
+  exit 1
+fi
+if ! timeout 45s ros2 run controller_manager spawner joint_state_broadcaster --controller-manager "$RG6_CM" --controller-manager-timeout 30 >/dev/null 2>&1; then
+  echo "ERROR: Could not spawn joint_state_broadcaster using $RG6_CM"
+  exit 1
+fi
+
+RG6_NS="${RG6_CM%/controller_manager}"
+if [[ "$RG6_NS" == "$RG6_CM" ]]; then
+  RG6_NS=""
+fi
+RG6_CMD_TOPIC="${RG6_NS}/gripper_controller/joint_trajectory"
+RG6_CMD_TOPIC="${RG6_CMD_TOPIC//\/\//\/}"
+RG6_JS_TOPIC=$(pick_joint_states_topic_for_joint rg6_right_finger_joint || true)
+if [[ -z "${RG6_JS_TOPIC:-}" ]]; then
+  RG6_JS_TOPIC="/rg6_sep/joint_states"
+fi
+
+echo "[$(date -Is)] Manual control endpoints: MAiRA cm=$MAIRA_CM arm_topic=$ARM_TRAJ_TOPIC joint_states=$MAIRA_JS_TOPIC"
+echo "[$(date -Is)] Manual control endpoints: RG6 cm=$RG6_CM gripper_topic=$RG6_CMD_TOPIC joint_states=$RG6_JS_TOPIC"
+
+if [[ "$PAUSE_AFTER_ATTACH" == "1" ]]; then
+  echo "[$(date -Is)] PAUSE_AFTER_ATTACH=1: Pausing 30s for screenshots"
+  sleep 30
 fi
 
 FLANGE_POSE_NAME=$(discover_pose_name "maira7m_sep::maira7M_flange" "maira7M_flange" "maira7m_sep::maira7M_link7" "maira7M_link7" || true)
@@ -531,51 +704,38 @@ echo "[$(date -Is)] MAiRA joint1 after home:  $MAIRA_J1_AFTER"
 echo "[$(date -Is)] MAiRA joint_states snapshot AFTER motion:"
 timeout 8s ros2 topic echo --once "$MAIRA_JS_TOPIC" sensor_msgs/msg/JointState || true
 
-CM_RG6_CANDIDATES=(
-  /rg6_sep/controller_manager
-  /controller_manager
-)
-
-RG6_CM=$(spawn_controller_with_candidates gripper_controller "${CM_RG6_CANDIDATES[@]}" || true)
-RG6_NS=""
-if [[ -n "${RG6_CM:-}" ]]; then
-  timeout 45s ros2 run controller_manager spawner joint_state_broadcaster --controller-manager "$RG6_CM" --controller-manager-timeout 30 >/dev/null 2>&1 || true
-  RG6_NS="${RG6_CM%/controller_manager}"
-  if [[ "$RG6_NS" == "$RG6_CM" ]]; then
-    RG6_NS=""
-  fi
-fi
-
-RG6_JS_TOPIC=$(pick_joint_states_topic_for_joint rg6_right_finger_joint || true)
-if [[ -z "${RG6_JS_TOPIC:-}" ]]; then
-  RG6_JS_TOPIC="/rg6_sep/joint_states"
-fi
-RG6_BEFORE=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_right_finger_joint || echo "nan")
-echo "[$(date -Is)] RG6 finger before: $RG6_BEFORE (topic: $RG6_JS_TOPIC)"
-RG6_MID="nan"
+RG6_RIGHT_BEFORE=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_right_finger_joint || echo "nan")
+RG6_LEFT_BEFORE=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_left_finger_joint || echo "nan")
+echo "[$(date -Is)] RG6 fingers before: right=$RG6_RIGHT_BEFORE left=$RG6_LEFT_BEFORE (topic: $RG6_JS_TOPIC)"
+RG6_RIGHT_OPEN="nan"
+RG6_LEFT_OPEN="nan"
 
 if [[ -n "${RG6_CM:-}" ]]; then
-  RG6_CMD_TOPIC="${RG6_NS}/gripper_controller/commands"
-  RG6_CMD_TOPIC="${RG6_CMD_TOPIC//\/\//\/}"
   echo "[$(date -Is)] Commanding RG6 via controller topic: $RG6_CMD_TOPIC"
-  ros2 topic pub --once "$RG6_CMD_TOPIC" std_msgs/msg/Float64MultiArray "{data: [0.03]}" >/dev/null || true
+  ros2 topic pub --once "$RG6_CMD_TOPIC" trajectory_msgs/msg/JointTrajectory "{joint_names: [rg6_right_finger_joint, rg6_left_finger_joint], points: [{positions: [-0.08, 0.08], time_from_start: {sec: 2, nanosec: 0}}]}" >/dev/null || true
   sleep 3
-  RG6_MID=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_right_finger_joint || echo "nan")
-  echo "[$(date -Is)] RG6 finger mid(close): $RG6_MID"
-  ros2 topic pub --once "$RG6_CMD_TOPIC" std_msgs/msg/Float64MultiArray "{data: [0.0]}" >/dev/null || true
+  RG6_RIGHT_OPEN=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_right_finger_joint || echo "nan")
+  RG6_LEFT_OPEN=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_left_finger_joint || echo "nan")
+  echo "[$(date -Is)] RG6 fingers open: right=$RG6_RIGHT_OPEN left=$RG6_LEFT_OPEN"
+  ros2 topic pub --once "$RG6_CMD_TOPIC" trajectory_msgs/msg/JointTrajectory "{joint_names: [rg6_right_finger_joint, rg6_left_finger_joint], points: [{positions: [0.0, 0.0], time_from_start: {sec: 2, nanosec: 0}}]}" >/dev/null || true
 else
   echo "[$(date -Is)] RG6 controller manager not found; attempting direct Gazebo joint command topic"
-  RG6_GZ_TOPIC="/model/rg6_sep/joint/rg6_right_finger_joint/0/cmd_pos"
-  gz topic -t "$RG6_GZ_TOPIC" -m gz.msgs.Double -p 'data: 0.03' || true
+  RG6_GZ_TOPIC_RIGHT="/model/rg6_sep/joint/rg6_right_finger_joint/0/cmd_pos"
+  RG6_GZ_TOPIC_LEFT="/model/rg6_sep/joint/rg6_left_finger_joint/0/cmd_pos"
+  gz topic -t "$RG6_GZ_TOPIC_RIGHT" -m gz.msgs.Double -p 'data: 0.08' || true
+  gz topic -t "$RG6_GZ_TOPIC_LEFT" -m gz.msgs.Double -p 'data: 0.08' || true
   sleep 3
-  RG6_MID=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_right_finger_joint || echo "nan")
-  echo "[$(date -Is)] RG6 finger mid(close): $RG6_MID"
-  gz topic -t "$RG6_GZ_TOPIC" -m gz.msgs.Double -p 'data: 0.0' || true
+  RG6_RIGHT_OPEN=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_right_finger_joint || echo "nan")
+  RG6_LEFT_OPEN=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_left_finger_joint || echo "nan")
+  echo "[$(date -Is)] RG6 fingers open: right=$RG6_RIGHT_OPEN left=$RG6_LEFT_OPEN"
+  gz topic -t "$RG6_GZ_TOPIC_RIGHT" -m gz.msgs.Double -p 'data: 0.0' || true
+  gz topic -t "$RG6_GZ_TOPIC_LEFT" -m gz.msgs.Double -p 'data: 0.0' || true
 fi
 sleep 3
 
-RG6_AFTER=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_right_finger_joint || echo "nan")
-echo "[$(date -Is)] RG6 finger after:  $RG6_AFTER"
+RG6_RIGHT_AFTER=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_right_finger_joint || echo "nan")
+RG6_LEFT_AFTER=$(joint_pos_from_topic "$RG6_JS_TOPIC" rg6_left_finger_joint || echo "nan")
+echo "[$(date -Is)] RG6 fingers after:  right=$RG6_RIGHT_AFTER left=$RG6_LEFT_AFTER"
 
 MAIRA_MOVED=FAIL
 RG6_MOVED=FAIL
@@ -596,13 +756,18 @@ then
   MAIRA_MOVED=PASS
 fi
 
-if python3 - "$RG6_BEFORE" "$RG6_MID" "$RG6_AFTER" <<'PY'
+if python3 - "$RG6_RIGHT_BEFORE" "$RG6_RIGHT_OPEN" "$RG6_RIGHT_AFTER" "$RG6_LEFT_BEFORE" "$RG6_LEFT_OPEN" "$RG6_LEFT_AFTER" <<'PY'
 import sys, math
 try:
-    before = float(sys.argv[1]); mid = float(sys.argv[2]); after = float(sys.argv[3])
+    right_before = float(sys.argv[1]); right_open = float(sys.argv[2]); right_after = float(sys.argv[3])
+    left_before = float(sys.argv[4]); left_open = float(sys.argv[5]); left_after = float(sys.argv[6])
     ok = (
-      math.isfinite(before) and math.isfinite(mid) and math.isfinite(after) and
-      (abs(mid - before) > 5e-4 or abs(after - mid) > 5e-4)
+      math.isfinite(right_before) and math.isfinite(right_open) and math.isfinite(right_after) and
+      math.isfinite(left_before) and math.isfinite(left_open) and math.isfinite(left_after) and
+      abs(right_open - right_before) > 5e-4 and
+      abs(left_open - left_before) > 5e-4 and
+      abs(right_after) < 5e-3 and
+      abs(left_after) < 5e-3
     )
 except Exception:
     ok = False

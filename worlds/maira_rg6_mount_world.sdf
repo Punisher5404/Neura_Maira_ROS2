@@ -1,9 +1,28 @@
 <?xml version="1.0" ?>
 <sdf version="1.9">
   <world name="empty">
+    <physics name="default_physics" type="ode">
+      <max_step_size>0.008</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>125</real_time_update_rate>
+      <ode>
+        <solver>
+          <type>quick</type>
+          <iters>40</iters>
+          <sor>1.3</sor>
+        </solver>
+        <constraints>
+          <cfm>0.000001</cfm>
+          <erp>0.2</erp>
+        </constraints>
+      </ode>
+    </physics>
     <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
     <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
     <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
 
     <light type="directional" name="sun">
       <cast_shadows>true</cast_shadows>

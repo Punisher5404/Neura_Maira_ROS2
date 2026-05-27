@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="saw">
+    <static>false</static>
+    <allow_auto_disable>false</allow_auto_disable>
+    <link name="body">
+      <inertial>
+        <mass>0.55</mass>
+        <inertia>
+          <ixx>0.028</ixx>
+          <iyy>0.028</iyy>
+          <izz>0.028</izz>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyz>0.0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="collision">
+        <pose>-0.275971313 -0.078463081 -0.010000000 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.520000000 0.140000000 0.028000000</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.8</mu>
+              <mu2>1.8</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>800000</kp>
+              <kd>8.0</kd>
+              <max_vel>0.03</max_vel>
+              <min_depth>0.0015</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <velocity_decay>
+        <linear>0.9</linear>
+        <angular>0.9</angular>
+      </velocity_decay>
+      <visual name="visual">
+        <pose>-0.275971313 -0.078463081 -0.010000000 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://saw/meshes/saw.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

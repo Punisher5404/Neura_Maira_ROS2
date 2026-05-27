@@ -1,0 +1,88 @@
+yolo_detector:
+  ros__parameters:
+    image_topic: /maira7M_camera/image_raw
+    weights_path: /home/zaryab_khan/models/tools/best.pt
+    conf_threshold: 0.25
+    iou_threshold: 0.45
+    device: cpu
+    publish_debug_image: true
+    offline_folder: ""
+    rate_hz: 5.0
+    offline_frame_id: maira7M_camera_optical_frame
+    class_names:
+      - screwdriver
+      - spanner
+      - saw
+      - hammer
+
+tool_selector:
+  ros__parameters: {}
+
+tool_localizer:
+  ros__parameters:
+    camera_info_topic: /maira7M_camera/camera_info
+    output_frame: maira7M_root_link
+    plane_frame: maira7M_root_link
+    camera_frame: maira7M_camera_optical_frame
+    use_depth: false
+    fixed_depth_m: 0.6
+    table_plane_z: 0.37
+    fallback_camera_matrix: [0.0]
+    fallback_image_width: 1280
+    fallback_image_height: 720
+    tf_lookup_use_latest: true
+
+multi_view_fuser:
+  ros__parameters:
+    camera_info_topic: /maira7M_camera/camera_info
+    output_frame: maira7M_root_link
+    camera_frame: maira7M_camera_optical_frame
+    window_size: 20
+    outlier_drop_fraction: 0.2
+    min_rays_to_publish: 3
+    tf_lookup_use_latest: true
+
+publish_static_camera_info:
+  ros__parameters:
+    camera_info_topic: /maira7M_camera/camera_info
+    offline_folder: ""
+    camera_frame: maira7M_camera_optical_frame
+    publish_rate_hz: 5.0
+    image_width: 0
+    image_height: 0
+    camera_matrix: [0.0]
+    distortion_model: plumb_bob
+    distortion_coefficients: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+handover_controller:
+  ros__parameters:
+    dry_run: true
+    publish_in_dry_run: false
+    arm_topic: /arm_controller/joint_trajectory
+    gripper_topic: /rg6_reference_controller/commands
+    joint_names:
+      - maira7M_joint1
+      - maira7M_joint2
+      - maira7M_joint3
+      - maira7M_joint4
+      - maira7M_joint5
+      - maira7M_joint6
+      - maira7M_joint7
+    home_joints: [0.0, -0.5, 0.8, 0.0, 1.2, 0.0, 0.0]
+    pregrasp_joints: [0.1, -0.4, 0.9, 0.1, 1.1, 0.1, 0.0]
+    grasp_joints: [0.15, -0.35, 1.0, 0.15, 1.0, 0.1, 0.0]
+    lift_joints: [0.1, -0.2, 0.7, 0.1, 0.8, 0.0, 0.0]
+    handover_joints: [-0.2, -0.3, 0.6, 0.0, 0.6, 0.3, 0.0]
+    gripper_open_cmd: [0.0]
+    gripper_close_cmd: [0.78]
+    step_duration_sec: 2.0
+
+publish_fake_detection:
+  ros__parameters:
+    tool: screwdriver
+    score: 0.95
+    rate_hz: 1.0
+
+publish_tool_request:
+  ros__parameters:
+    tool: screwdriver

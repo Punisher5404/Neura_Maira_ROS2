@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+install_prefix="$(cd "${script_dir}/../.." && pwd)"
+workspace_root="$(dirname "${install_prefix}")"
+venv_python="${workspace_root}/.venvs/maira_tool_vision/bin/python"
+fallback_venv_python="/home/zaryab_khan/.venvs/maira_tool_vision/bin/python"
+
+if [[ ! -x "${venv_python}" ]]; then
+  if [[ -x "${fallback_venv_python}" ]]; then
+    venv_python="${fallback_venv_python}"
+  else
+    echo "Missing vision venv interpreter: ${venv_python}" >&2
+    echo "Create it with: python3 -m venv --system-site-packages ${workspace_root}/.venvs/maira_tool_vision" >&2
+    echo "Then install ONNX runtime with: ${venv_python} -m pip install --no-deps onnxruntime flatbuffers" >&2
+    exit 1
+  fi
+fi
+
+exec "${venv_python}" -m maira_tool_handover.maira_tool_vision_recognition_node "$@"

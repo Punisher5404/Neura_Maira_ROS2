@@ -1,0 +1,35 @@
+from pathlib import Path
+
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+
+CONFIG_FILE = Path("/home/zaryab_khan/maira_ws/src/maira_tool_handover/config/vision_debug_suite.yaml")
+
+
+def generate_launch_description():
+    config_path = LaunchConfiguration("config_file")
+    weights_path = LaunchConfiguration("weights_path")
+
+    return LaunchDescription(
+        [
+            DeclareLaunchArgument("config_file", default_value=str(CONFIG_FILE)),
+            DeclareLaunchArgument("weights_path", default_value="/home/zaryab_khan/models/tools/best.pt"),
+            Node(
+                package="maira_tool_handover",
+                executable="yolo_detector",
+                name="yolo_detector",
+                output="screen",
+                parameters=[config_path, {"weights_path": weights_path, "offline_folder": "", "use_sim_time": True}],
+            ),
+            Node(
+                package="maira_tool_handover",
+                executable="tool_selector",
+                name="tool_selector",
+                output="screen",
+                parameters=[config_path, {"use_sim_time": True}],
+            ),
+        ]
+    )

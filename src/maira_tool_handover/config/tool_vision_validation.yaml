@@ -1,0 +1,36 @@
+maira_tool_vision_recognition_node:
+  ros__parameters:
+    use_sim_time: true
+    image_topic: /maira7M_camera/image_raw
+    pointcloud_topic: /maira7M_camera/points
+    world_pose_topic: /world/empty/pose/info
+    output_frame: world
+    base_frame: maira7M_link0
+    model_path: /home/zaryab_khan/models/tools/best.onnx
+    data_yaml_path: /home/zaryab_khan/models/tools/data.yaml
+    confidence_threshold: 0.30
+    iou_threshold: 0.45
+    inference_rate_hz: 1.5
+    input_size: 640
+    central_bbox_ratio: 0.30
+    camera_min_range_m: 0.10
+    camera_max_range_m: 3.00
+    table_z_world: 0.10
+    table_clearance_m: 0.005
+    publish_debug_image: true
+    debug_image_path: /home/zaryab_khan/maira_ws/generated/tool_vision_validation/latest_debug.jpg
+    validation_select_lowest_gt_error: true
+    gazebo_world_name: empty
+    gazebo_entity_names:
+      - wrench:wrench
+      - screw:screw
+      - screwdriver:screwdriver
+      - hammer:hammer
+      - plier:plier
+    gazebo_pose_refresh_sec: 2.0
+    tool_names:
+      - wrench
+      - screw
+      - screwdriver
+      - hammer
+      - plier

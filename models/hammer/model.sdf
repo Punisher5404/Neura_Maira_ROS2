@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="hammer">
+    <static>false</static>
+    <allow_auto_disable>true</allow_auto_disable>
+    <link name="body">
+      <inertial>
+        <mass>0.75</mass>
+        <inertia>
+          <ixx>0.01</ixx>
+          <iyy>0.01</iyy>
+          <izz>0.01</izz>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyz>0.0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="collision">
+        <pose>-0.150249283 -0.080785858 -0.020000000 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.300498566 0.161571716 0.040000000</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.1</mu>
+              <mu2>1.1</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>600000</kp>
+              <kd>5.0</kd>
+              <max_vel>0.03</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <velocity_decay>
+        <linear>0.6</linear>
+        <angular>0.7</angular>
+      </velocity_decay>
+      <visual name="visual">
+        <pose>-0.150249283 -0.080785858 -0.020000000 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://hammer/meshes/hammer.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

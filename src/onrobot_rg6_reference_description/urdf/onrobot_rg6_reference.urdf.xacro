@@ -1,0 +1,244 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="onrobot_rg6_reference_macro">
+  <xacro:include filename="$(find onrobot_rg6_reference_description)/urdf/materials.urdf.xacro"/>
+
+  <xacro:macro name="onrobot_rg6_reference" params="parent *origin prefix:='rg6'
+    model:='rg6_v1' safety_shield:=true bracket:='single_bracket' mount_angle:=0.0
+    use_mimic:=false">
+
+    <xacro:property name="config_file" value="$(find onrobot_rg6_reference_description)/config/${model}.yaml"/>
+    <xacro:property name="config" value="${xacro.load_yaml(config_file)}"/>
+    <xacro:property name="limit" value="${config['limit']}"/>
+    <xacro:property name="origin_cfg" value="${config['origin']}"/>
+    <xacro:property name="inertial" value="${config['inertial']}"/>
+    <xacro:property name="offset" value="${config['kinematics']['offset']}"/>
+
+    <xacro:macro name="_limit" params="">
+      <limit lower="${limit['lower']}" upper="${limit['upper']}"
+             effort="${limit['effort']}" velocity="${limit['velocity']}"/>
+    </xacro:macro>
+
+    <xacro:macro name="_frame" params="id rpy">
+      <origin xyz="${origin_cfg[id]['x']} ${origin_cfg[id]['y']} ${origin_cfg[id]['z']}" rpy="${rpy}"/>
+    </xacro:macro>
+
+    <xacro:macro name="_inertial" params="id">
+      <inertial>
+        <mass value="${inertial[id]['mass']}"/>
+        <inertia ixx="${inertial[id]['ixx']}" iyy="${inertial[id]['iyy']}" izz="${inertial[id]['izz']}"
+                 ixy="${inertial[id]['ixy']}" ixz="${inertial[id]['ixz']}" iyz="${inertial[id]['iyz']}"/>
+      </inertial>
+    </xacro:macro>
+
+    <link name="${prefix}_bracket">
+      <visual>
+        <geometry>
+          <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/visual/${bracket}.stl"/>
+        </geometry>
+        <material name="onrobot/grey"/>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/collision/${bracket}.stl"/>
+        </geometry>
+      </collision>
+      <xacro:_inertial id="${bracket}"/>
+    </link>
+
+    <joint name="${prefix}_bracket_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${prefix}_bracket"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+
+    <link name="${prefix}_body">
+      <visual>
+        <geometry>
+          <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/visual/body.stl"/>
+        </geometry>
+        <material name="onrobot/light_grey"/>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/collision/body.stl"/>
+        </geometry>
+      </collision>
+      <xacro:_inertial id="body"/>
+    </link>
+
+    <joint name="${prefix}_body_joint" type="fixed">
+      <parent link="${prefix}_bracket"/>
+      <child link="${prefix}_body"/>
+      <xacro:_frame id="${bracket}" rpy="${mount_angle} 0.0 0.0"/>
+    </joint>
+
+    <link name="${prefix}_grasp_frame"/>
+
+    <joint name="${prefix}_grasp_frame_joint" type="fixed">
+      <parent link="${prefix}_body"/>
+      <child link="${prefix}_grasp_frame"/>
+      <xacro:_frame id="grasp_frame" rpy="0.0 0.0 0.0"/>
+    </joint>
+
+    <xacro:macro name="finger" params="name is_master">
+      <link name="${name}_origin">
+        <inertial>
+          <mass value="0.001"/>
+          <inertia ixx="0.00001" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00001"/>
+        </inertial>
+      </link>
+
+      <joint name="${name}_origin_joint" type="fixed">
+        <parent link="${prefix}_body"/>
+        <child link="${name}_origin"/>
+        <origin xyz="0 0 0" rpy="0 0 ${0 if is_master else pi}"/>
+      </joint>
+
+      <link name="${name}_moment_arm">
+        <visual>
+          <geometry>
+            <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/visual/moment_arm.stl"/>
+          </geometry>
+          <material name="onrobot/light_grey"/>
+        </visual>
+        <collision>
+          <geometry>
+            <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/collision/moment_arm.stl"/>
+          </geometry>
+        </collision>
+        <xacro:_inertial id="moment_arm"/>
+      </link>
+
+      <joint name="${prefix + ('' if is_master else '_mirror')}_joint" type="revolute">
+        <parent link="${name}_origin"/>
+        <child link="${name}_moment_arm"/>
+        <axis xyz="0 1 0"/>
+        <xacro:_frame id="moment_arm" rpy="0.0 ${offset} 0.0"/>
+        <xacro:_limit/>
+        <dynamics damping="0.5"/>
+        <xacro:if value="${use_mimic and not is_master}">
+          <mimic joint="${prefix}_joint" multiplier="1" offset="0"/>
+        </xacro:if>
+      </joint>
+
+      <link name="${name}_truss_arm">
+        <visual>
+          <geometry>
+            <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/visual/truss_arm.stl"/>
+          </geometry>
+          <material name="onrobot/light_grey"/>
+        </visual>
+        <collision>
+          <geometry>
+            <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/collision/truss_arm.stl"/>
+          </geometry>
+        </collision>
+        <xacro:_inertial id="truss_arm"/>
+      </link>
+
+      <joint name="${name}_truss_arm_joint" type="revolute">
+        <parent link="${name}_origin"/>
+        <child link="${name}_truss_arm"/>
+        <axis xyz="0 1 0"/>
+        <xacro:_frame id="truss_arm" rpy="0.0 ${offset} 0.0"/>
+        <xacro:_limit/>
+        <xacro:if value="${use_mimic}">
+          <mimic joint="${prefix}_joint" multiplier="1" offset="0"/>
+        </xacro:if>
+      </joint>
+
+      <xacro:if value="${safety_shield}">
+        <link name="${name}_safety_shield">
+          <visual>
+            <geometry>
+              <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/visual/safety_shield.stl"/>
+            </geometry>
+            <material name="onrobot/dark_grey"/>
+          </visual>
+          <collision>
+            <geometry>
+              <box size="0.0 0.0 0.0"/>
+            </geometry>
+          </collision>
+          <xacro:_inertial id="safety_shield"/>
+        </link>
+
+        <joint name="${name}_safety_shield_joint" type="revolute">
+          <parent link="${name}_finger_tip"/>
+          <child link="${name}_safety_shield"/>
+          <axis xyz="0 1 0"/>
+          <xacro:_frame id="safety_shield" rpy="0.0 ${offset} 0.0"/>
+          <xacro:_limit/>
+          <xacro:if value="${use_mimic}">
+            <mimic joint="${prefix}_joint" multiplier="1" offset="0"/>
+          </xacro:if>
+        </joint>
+      </xacro:if>
+
+      <link name="${name}_finger_tip">
+        <visual>
+          <geometry>
+            <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/visual/finger_tip.stl"/>
+          </geometry>
+          <material name="onrobot/light_grey"/>
+        </visual>
+        <collision>
+          <geometry>
+            <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/collision/finger_tip_1.stl"/>
+          </geometry>
+        </collision>
+        <collision>
+          <geometry>
+            <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/collision/finger_tip_2.stl"/>
+          </geometry>
+        </collision>
+        <!-- Gazebo demo contact pad: the mesh collisions are thin and unreliable
+             for grasping small tools, so add an invisible simple pad that moves
+             with the simulated fingertip. -->
+        <collision name="${name}_demo_contact_pad">
+          <origin xyz="-0.0065 0.0 0.0040" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.035 0.055 0.075"/>
+          </geometry>
+        </collision>
+        <xacro:_inertial id="finger_tip"/>
+      </link>
+
+      <joint name="${name}_finger_tip_joint" type="revolute">
+        <parent link="${name}_truss_arm"/>
+        <child link="${name}_finger_tip"/>
+        <axis xyz="0 -1 0"/>
+        <xacro:_frame id="finger_tip" rpy="0.0 ${-offset} 0.0"/>
+        <xacro:_limit/>
+        <xacro:if value="${use_mimic}">
+          <mimic joint="${prefix}_joint" multiplier="1" offset="0"/>
+        </xacro:if>
+      </joint>
+
+      <link name="${name}_flex_finger">
+        <visual>
+          <geometry>
+            <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/visual/flex_finger.stl"/>
+          </geometry>
+          <material name="onrobot/dark_grey"/>
+        </visual>
+        <collision>
+          <geometry>
+            <mesh filename="package://onrobot_rg6_reference_description/meshes/${model}/collision/flex_finger.stl"/>
+          </geometry>
+        </collision>
+        <xacro:_inertial id="flex_finger"/>
+      </link>
+
+      <joint name="${name}_flex_finger_joint" type="fixed">
+        <parent link="${name}_finger_tip"/>
+        <child link="${name}_flex_finger"/>
+        <xacro:_frame id="flex_finger" rpy="0.0 0.0 0.0"/>
+      </joint>
+    </xacro:macro>
+
+    <xacro:finger name="${prefix}_finger_1" is_master="true"/>
+    <xacro:finger name="${prefix}_finger_2" is_master="false"/>
+  </xacro:macro>
+</robot>

@@ -1,0 +1,40 @@
+yolo_detector:
+  ros__parameters:
+    image_topic: /maira7M_camera/image_raw
+    weights_path: /home/zaryab_khan/models/tools/best.pt
+    conf_threshold: 0.28
+    iou_threshold: 0.45
+    device: cpu
+    publish_debug_image: true
+    offline_folder: ""
+    rate_hz: 5.0
+    offline_frame_id: maira7M_camera_optical_frame
+    class_names:
+      - screwdriver
+      - spanner
+      - saw
+      - hammer
+
+tool_selector:
+  ros__parameters:
+    selection_mode: highest_score
+    accept_request_aliases: [any, any_tool, tool]
+    allowed_labels: [screwdriver, spanner, saw, hammer]
+
+tool_localizer:
+  ros__parameters:
+    camera_info_topic: /maira7M_camera/camera_info
+    depth_image_topic: /maira7M_camera/depth_image
+    output_frame: world
+    plane_frame: world
+    camera_frame: maira7M_camera_optical_frame
+    use_depth: true
+    depth_min_m: 0.05
+    depth_max_m: 3.0
+    depth_roi_half_size_px: 2
+    fixed_depth_m: 0.6
+    table_plane_z: 0.765
+    fallback_camera_matrix: [0.0]
+    fallback_image_width: 640
+    fallback_image_height: 480
+    tf_lookup_use_latest: true

@@ -1,0 +1,183 @@
+<?xml version="1.0"?>
+<robot name="maira7m_rg6_reference" xmlns:xacro="http://wiki.ros.org/xacro">
+  <xacro:include filename="$(find neura_robot_description)/maira7M/urdf/maira7M_macro.xacro"/>
+  <xacro:include filename="$(find onrobot_rg6_reference_description)/urdf/onrobot_rg6_reference.urdf.xacro"/>
+
+  <xacro:property name="controllers_file" value="/home/zaryab_khan/maira_ws/config/maira_rg6_reference_controllers.yaml"/>
+  <xacro:property name="gz_ros2_control_plugin" value="/opt/ros/jazzy/lib/libgz_ros2_control-system.so"/>
+  <xacro:property name="rg6_mx" value="-0.0463501"/>
+  <xacro:property name="rg6_my" value="-0.037757175"/>
+  <xacro:property name="rg6_mz" value="-0.042629757"/>
+  <xacro:property name="rg6_rr" value="0.0"/>
+  <xacro:property name="rg6_rp" value="6.283185307179586"/>
+  <xacro:property name="rg6_ry" value="3.141592653589793"/>
+  <!-- Canonical MAiRA wrist camera mount: keep this pose unchanged. -->
+  <xacro:property name="camera_mx" value="0.061"/>
+  <xacro:property name="camera_my" value="0.095"/>
+  <xacro:property name="camera_mz" value="0.0"/>
+  <xacro:property name="camera_rr" value="0.0"/>
+  <xacro:property name="camera_rp" value="0.6074445979876479"/>
+  <xacro:property name="camera_ry" value="1.5707963267948966"/>
+
+  <xacro:maira7M_robot
+    prefix="maira7M_"
+    parameter_file_name="maira7M_kinematic_parameters_nominal"
+    dynamic_parameter_file_name="maira7M_dynamic_parameters_clean"
+    limits_file_name="maira7M_limits"/>
+
+  <link name="world"/>
+  <joint name="world_joint" type="fixed">
+    <parent link="world"/>
+    <child link="maira7M_root_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:onrobot_rg6_reference
+    parent="maira7M_flange"
+    prefix="rg6"
+    model="rg6_v1"
+    safety_shield="true"
+    use_mimic="true">
+    <origin xyz="${rg6_mx} ${rg6_my} ${rg6_mz}" rpy="${rg6_rr} ${rg6_rp} ${rg6_ry}"/>
+  </xacro:onrobot_rg6_reference>
+
+  <link name="maira7M_camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.04 0.03 0.03"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.04 0.03 0.03"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="1e-5" iyy="1e-5" izz="1e-5" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+
+  <joint name="maira7M_camera_joint" type="fixed">
+    <parent link="maira7M_link7"/>
+    <child link="maira7M_camera_link"/>
+    <origin xyz="${camera_mx} ${camera_my} ${camera_mz}" rpy="${camera_rr} ${camera_rp} ${camera_ry}"/>
+  </joint>
+
+  <link name="maira7M_camera_optical_frame"/>
+
+  <joint name="maira7M_camera_optical_joint" type="fixed">
+    <parent link="maira7M_camera_link"/>
+    <child link="maira7M_camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.57079632679 0 -1.57079632679"/>
+  </joint>
+
+  <gazebo reference="maira7M_camera_link">
+    <sensor name="maira7M_camera_sensor" type="rgbd_camera">
+      <always_on>true</always_on>
+      <update_rate>30</update_rate>
+      <visualize>true</visualize>
+      <topic>/maira7M_camera</topic>
+      <gz_frame_id>maira7M_camera_optical_frame</gz_frame_id>
+      <camera>
+        <horizontal_fov>1.047</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>5.0</far>
+        </clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <joint name="maira7M_joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint4">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint5">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint6">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="maira7M_joint7">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rg6_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rg6_mirror_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rg6_finger_1_truss_arm_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rg6_finger_1_safety_shield_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rg6_finger_1_finger_tip_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rg6_finger_2_truss_arm_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rg6_finger_2_safety_shield_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rg6_finger_2_finger_tip_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="${gz_ros2_control_plugin}" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>${controllers_file}</parameters>
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+    </plugin>
+  </gazebo>
+</robot>

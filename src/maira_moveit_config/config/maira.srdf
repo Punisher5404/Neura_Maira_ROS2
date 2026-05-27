@@ -1,0 +1,70 @@
+<?xml version="1.0" ?>
+<robot name="maira7m_rg6_reference">
+  <group name="arm">
+    <joint name="maira7M_joint1"/>
+    <joint name="maira7M_joint2"/>
+    <joint name="maira7M_joint3"/>
+    <joint name="maira7M_joint4"/>
+    <joint name="maira7M_joint5"/>
+    <joint name="maira7M_joint6"/>
+    <joint name="maira7M_joint7"/>
+  </group>
+  <group name="gripper">
+    <joint name="rg6_joint"/>
+  </group>
+  <end_effector name="rg6_ee" parent_link="maira7M_link7" parent_group="arm" group="gripper"/>
+  <group_state name="home" group="arm">
+    <joint name="maira7M_joint1" value="0"/>
+    <joint name="maira7M_joint2" value="0"/>
+    <joint name="maira7M_joint3" value="0"/>
+    <joint name="maira7M_joint4" value="0"/>
+    <joint name="maira7M_joint5" value="0"/>
+    <joint name="maira7M_joint6" value="0"/>
+    <joint name="maira7M_joint7" value="0"/>
+  </group_state>
+  <virtual_joint name="virtual_joint" type="fixed" parent_frame="world" child_link="maira7M_root_link"/>
+  <disable_collisions link1="maira7M_link0" link2="maira7M_link1" reason="Adjacent"/>
+  <disable_collisions link1="maira7M_link1" link2="maira7M_link2" reason="Adjacent"/>
+  <disable_collisions link1="maira7M_link2" link2="maira7M_link3" reason="Adjacent"/>
+  <disable_collisions link1="maira7M_link3" link2="maira7M_link4" reason="Adjacent"/>
+  <disable_collisions link1="maira7M_link4" link2="maira7M_link5" reason="Adjacent"/>
+  <disable_collisions link1="maira7M_link5" link2="maira7M_link6" reason="Adjacent"/>
+  <disable_collisions link1="maira7M_link6" link2="maira7M_link7" reason="Adjacent"/>
+  <disable_collisions link1="maira7M_link5" link2="rg6_finger_2_moment_arm" reason="Never"/>
+  <disable_collisions link1="maira7M_link5" link2="rg6_finger_2_truss_arm" reason="Never"/>
+  <disable_collisions link1="maira7M_link5" link2="rg6_finger_2_finger_tip" reason="Never"/>
+  <disable_collisions link1="maira7M_link5" link2="rg6_finger_2_flex_finger" reason="Never"/>
+  <disable_collisions link1="maira7M_link5" link2="rg6_bracket" reason="Never"/>
+  <!-- Flange and gripper adjacency -->
+  <disable_collisions link1="maira7M_link7" link2="maira7M_flange" reason="Adjacent"/>
+  <disable_collisions link1="maira7M_link7" link2="rg6_bracket" reason="Never"/>
+  <disable_collisions link1="maira7M_link7" link2="rg6_body" reason="Never"/>
+  <disable_collisions link1="maira7M_flange" link2="rg6_bracket" reason="Adjacent"/>
+  <disable_collisions link1="maira7M_flange" link2="rg6_body" reason="Never"/>
+  <!-- RG6 gripper body -->
+  <disable_collisions link1="rg6_bracket" link2="rg6_body" reason="Adjacent"/>
+  <disable_collisions link1="rg6_body" link2="rg6_finger_1_origin" reason="Adjacent"/>
+  <disable_collisions link1="rg6_body" link2="rg6_finger_2_origin" reason="Adjacent"/>
+  <disable_collisions link1="rg6_body" link2="rg6_finger_1_moment_arm" reason="Never"/>
+  <disable_collisions link1="rg6_body" link2="rg6_finger_1_truss_arm" reason="Never"/>
+  <disable_collisions link1="rg6_body" link2="rg6_finger_2_moment_arm" reason="Never"/>
+  <disable_collisions link1="rg6_body" link2="rg6_finger_2_truss_arm" reason="Never"/>
+  <!-- Finger 1 chain -->
+  <disable_collisions link1="rg6_finger_1_origin" link2="rg6_finger_1_moment_arm" reason="Adjacent"/>
+  <disable_collisions link1="rg6_finger_1_origin" link2="rg6_finger_1_truss_arm" reason="Adjacent"/>
+  <disable_collisions link1="rg6_finger_1_moment_arm" link2="rg6_finger_1_truss_arm" reason="Never"/>
+  <disable_collisions link1="rg6_finger_1_truss_arm" link2="rg6_finger_1_finger_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_finger_1_finger_tip" link2="rg6_finger_1_flex_finger" reason="Adjacent"/>
+  <disable_collisions link1="rg6_finger_1_finger_tip" link2="rg6_finger_1_safety_shield" reason="Adjacent"/>
+  <disable_collisions link1="rg6_finger_1_finger_tip" link2="rg6_finger_1_moment_arm" reason="Never"/>
+  <disable_collisions link1="rg6_finger_1_finger_tip" link2="rg6_finger_1_truss_arm" reason="Never"/>
+  <!-- Finger 2 chain -->
+  <disable_collisions link1="rg6_finger_2_origin" link2="rg6_finger_2_moment_arm" reason="Adjacent"/>
+  <disable_collisions link1="rg6_finger_2_origin" link2="rg6_finger_2_truss_arm" reason="Adjacent"/>
+  <disable_collisions link1="rg6_finger_2_moment_arm" link2="rg6_finger_2_truss_arm" reason="Never"/>
+  <disable_collisions link1="rg6_finger_2_truss_arm" link2="rg6_finger_2_finger_tip" reason="Adjacent"/>
+  <disable_collisions link1="rg6_finger_2_finger_tip" link2="rg6_finger_2_flex_finger" reason="Adjacent"/>
+  <disable_collisions link1="rg6_finger_2_finger_tip" link2="rg6_finger_2_safety_shield" reason="Adjacent"/>
+  <disable_collisions link1="rg6_finger_2_finger_tip" link2="rg6_finger_2_moment_arm" reason="Never"/>
+  <disable_collisions link1="rg6_finger_2_finger_tip" link2="rg6_finger_2_truss_arm" reason="Never"/>
+</robot>

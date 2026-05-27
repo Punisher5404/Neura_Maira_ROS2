@@ -2,29 +2,68 @@
 <robot name="rg6" xmlns:xacro="http://ros.org/wiki/xacro">
 
   <!-- ========= Tunables ========= -->
-  <!-- If your STLs were exported in mm, keep this. If exported in meters, set to 1 1 1 -->
+  <!-- Mesh scale: keep 0.001 if the source STLs are in mm. -->
   <xacro:property name="mesh_scale" value="0.001 0.001 0.001"/>
-  <xacro:property name="finger_home_y" value="0.040"/>   <!-- meters -->
-  <xacro:property name="finger_travel" value="0.120"/>   <!-- meters -->
-<xacro:property name="rf_vx" value="0.0"/>
-<xacro:property name="rf_vy" value="0.01"/>
-<xacro:property name="rf_vz" value="0.025"/>
 
-<xacro:property name="lf_vx" value="0.0"/>
-<xacro:property name="lf_vy" value="0.01"/>
-<xacro:property name="lf_vz" value="0.025"/>
-  <!-- Travel per finger (meters). We'll tune after first preview. -->
-  <xacro:property name="finger_travel" value="0.035"/>
+  <!-- Visual tuning: mesh placement inside each finger link frame. -->
+  <xacro:property name="right_visual_x" value="-0.199331"/>
+  <!-- Right mesh inner face is at local y_max ~= 72.932 mm, so this brings it to the closed centerline. -->
+  <xacro:property name="right_visual_y" value="-0.072932045"/>
+  <xacro:property name="right_visual_z" value="0.019993"/>
+  <xacro:property name="left_visual_x" value="-0.199331"/>
+  <!-- Left mesh inner face is already close to local y_min ~= 0 mm. -->
+  <xacro:property name="left_visual_y" value="0.0"/>
+  <xacro:property name="left_visual_z" value="0.019993"/>
 
-  <!-- Start with fingers sliding along +Y/-Y. If wrong, change to X. -->
-  <xacro:property name="axis_x" value="0"/>
-  <xacro:property name="axis_y" value="1"/>
-  <xacro:property name="axis_z" value="0"/>
+  <!-- Collision tuning: fingertip proxy location inside each finger link frame. -->
+  <xacro:property name="right_collision_x" value="0.0"/>
+  <xacro:property name="right_collision_y" value="-0.0005"/>
+  <xacro:property name="right_collision_z" value="0.0"/>
+  <xacro:property name="left_collision_x" value="0.0"/>
+  <xacro:property name="left_collision_y" value="0.0005"/>
+  <xacro:property name="left_collision_z" value="0.0"/>
 
-  <!-- Basic inertial placeholders (stable enough to start) -->
+  <!-- Collision tuning: fingertip proxy box size. -->
+  <xacro:property name="collision_size_x" value="0.003"/>
+  <xacro:property name="collision_size_y" value="0.001"/>
+  <xacro:property name="collision_size_z" value="0.025"/>
+
+  <!-- Joint origin tuning: slide reference placed on the fingertip grasp plane. -->
+  <xacro:property name="right_joint_x" value="0.249331"/>
+  <xacro:property name="right_joint_y" value="0.075"/>
+  <xacro:property name="right_joint_z" value="0.005007"/>
+  <xacro:property name="left_joint_x" value="0.249331"/>
+  <xacro:property name="left_joint_y" value="0.035"/>
+  <xacro:property name="left_joint_z" value="0.005007"/>
+
+  <!-- Axis tuning: change these only if the slide direction itself is wrong. -->
+  <xacro:property name="right_axis_x" value="0"/>
+  <xacro:property name="right_axis_y" value="1"/>
+  <xacro:property name="right_axis_z" value="0"/>
+  <xacro:property name="left_axis_x" value="0"/>
+  <xacro:property name="left_axis_y" value="1"/>
+  <xacro:property name="left_axis_z" value="0"/>
+
+  <!-- Limit tuning: 80 mm per finger gives 160 mm total aperture. -->
+  <xacro:property name="finger_travel" value="0.08"/>
+  <xacro:property name="right_limit_lower" value="${-finger_travel}"/>
+  <xacro:property name="right_limit_upper" value="0.0"/>
+  <xacro:property name="left_limit_lower" value="0.0"/>
+  <xacro:property name="left_limit_upper" value="${finger_travel}"/>
+
+  <!-- Optional centerline helpers for manual tuning symmetry around y = 0. -->
+  <xacro:property name="closed_center_y" value="0.0"/>
+
+  <!-- Gripper mimic tuning: right finger mirrors the commanded left finger. -->
+  <xacro:property name="mimic_joint_name" value="rg6_left_finger_joint"/>
+  <xacro:property name="mimic_multiplier" value="-1.0"/>
+  <xacro:property name="mimic_offset" value="0.0"/>
+
+  <!-- Basic inertial placeholders. -->
   <xacro:property name="base_mass" value="1.2"/>
   <xacro:property name="finger_mass" value="0.25"/>
 
+  <!-- Joint dynamics tuning. -->
   <xacro:property name="joint_damping" value="0.01"/>
   <xacro:property name="joint_friction" value="0.0"/>
 
@@ -61,11 +100,17 @@
     </inertial>
 
     <visual>
-  <origin xyz="${rf_vx} ${rf_vy} ${rf_vz}" rpy="0 0 0"/>
+  <origin xyz="${right_visual_x} ${right_visual_y} ${right_visual_z}" rpy="0 0 0"/>
   <geometry>
     <mesh filename="package://rg6_description/meshes/visual/RG6_right_finger.STL" scale="${mesh_scale}"/>
   </geometry>
-</visual>
+    </visual>
+    <collision>
+      <origin xyz="${right_collision_x} ${right_collision_y} ${right_collision_z}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${collision_size_x} ${collision_size_y} ${collision_size_z}"/>
+      </geometry>
+    </collision>
 
   </link>
 
@@ -77,32 +122,38 @@
     </inertial>
 
     <visual>
-  <origin xyz="${lf_vx} ${lf_vy} ${lf_vz}" rpy="0 0 0"/>
+  <origin xyz="${left_visual_x} ${left_visual_y} ${left_visual_z}" rpy="0 0 0"/>
   <geometry>
     <mesh filename="package://rg6_description/meshes/visual/RG6_left_finger.STL" scale="${mesh_scale}"/>
   </geometry>
-</visual>
+    </visual>
+    <collision>
+      <origin xyz="${left_collision_x} ${left_collision_y} ${left_collision_z}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${collision_size_x} ${collision_size_y} ${collision_size_z}"/>
+      </geometry>
+    </collision>
 
   </link>
 
-  <!-- ========= Joints =========
-       IMPORTANT: The joint origins are currently 0,0,0.
-       If the fingers appear sitting inside the base, we’ll offset origins.
-  -->
+  <!-- ========= Joints ========= -->
   <joint name="rg6_right_finger_joint" type="prismatic">
     <parent link="rg6_base"/>
     <child link="rg6_right_finger"/>
-    <origin xyz="0 ${-finger_home_y} 0" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="0.0" upper="${finger_travel}" effort="80" velocity="0.25"/>
+    <origin xyz="${right_joint_x} ${right_joint_y - closed_center_y} ${right_joint_z}" rpy="0 0 0"/>
+    <axis xyz="${right_axis_x} ${right_axis_y} ${right_axis_z}"/>
+    <limit lower="${right_limit_lower}" upper="${right_limit_upper}" effort="80" velocity="0.25"/>
+    <mimic joint="${mimic_joint_name}" multiplier="${mimic_multiplier}" offset="${mimic_offset}"/>
     <dynamics damping="${joint_damping}" friction="${joint_friction}"/>
   </joint>
- 
 
-  <joint name="rg6_left_finger_joint" type="fixed">
+  <joint name="rg6_left_finger_joint" type="prismatic">
     <parent link="rg6_base"/>
     <child link="rg6_left_finger"/>
-    <origin xyz="0 ${finger_home_y} 0" rpy="0 0 0"/>
+    <origin xyz="${left_joint_x} ${left_joint_y + closed_center_y} ${left_joint_z}" rpy="0 0 0"/>
+    <axis xyz="${left_axis_x} ${left_axis_y} ${left_axis_z}"/>
+    <limit lower="${left_limit_lower}" upper="${left_limit_upper}" effort="80" velocity="0.25"/>
+    <dynamics damping="${joint_damping}" friction="${joint_friction}"/>
   </joint>
 
 
