@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import os
 import math
+import re
+import subprocess
 import threading
 import time
 import yaml
@@ -141,13 +143,17 @@ TOOL_CONFIGS = {
         # finger-tip midpoint ~= local (0, 0, -0.0159), flex-finger midpoint
         # ~= local (0, 0, +0.0038). Aim the handle centerline at the midpoint
         # of that simulated pinch region instead of the old open-pad estimate.
-        "pad_center_offset_in_grasp_frame": MEASURED_RG6_CLOSED_PINCH_CENTER_LOCAL,
+        # Live Gazebo measurements show the handle sits ~15-20 mm too high in the
+        # gripper frame at the nominal grasp pose. Bias the target deeper so the
+        # handle enters the closing region instead of hovering above it.
+        "pad_center_offset_in_grasp_frame": (0.0, 0.0, -0.022),
         "preferred_grasp_orientation": (0.6830, 0.6830, -0.1830, -0.1830),
         "pregrasp_z_offset": 0.22,
         "label": "hammer handle",
     },
 }
 GRASP_CARTESIAN_WAYPOINTS = 4
+POSE_ECHO_TIMEOUT_SEC = 3.0
 
 def _load_moveit_config():
     pkg = get_package_share_directory("maira_moveit_config")
@@ -380,6 +386,7 @@ class MoveItPickPlaceNode(Node):
         self.pose_plan = {}
         self.sequence_motion_start_time = None
         self.first_arm_command_time = None
+        self._last_pose_refresh_attempt = 0.0
 
         if MOVEIT_AVAILABLE:
             try:
@@ -453,6 +460,52 @@ class MoveItPickPlaceNode(Node):
     def contact_callback(self, msg: Contacts):
         self.latest_contacts = list(msg.contacts)
         self.latest_contact_time = time.monotonic()
+
+    def try_refresh_tool_pose_from_ros_topic(self):
+        if self.tool_pose is not None:
+            return True
+        now = time.monotonic()
+        if now - self._last_pose_refresh_attempt < 1.5:
+            return False
+        self._last_pose_refresh_attempt = now
+        topic = f"/model/{self.tool_name}/pose_static"
+        try:
+            result = subprocess.run(
+                ["timeout", str(int(POSE_ECHO_TIMEOUT_SEC)), "ros2", "topic", "echo", topic, "--once"],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=POSE_ECHO_TIMEOUT_SEC + 1.0,
+            )
+        except Exception as exc:
+            self.get_logger().warn(f"Tool pose refresh via {topic} failed: {exc}")
+            return False
+        if result.returncode != 0 or not result.stdout:
+            return False
+        text = result.stdout
+        pattern = re.compile(
+            rf"child_frame_id:\s+{re.escape(self.tool_name)}\s+.*?translation:\s+"
+            r"x:\s+([\-0-9.eE]+)\s+y:\s+([\-0-9.eE]+)\s+z:\s+([\-0-9.eE]+)\s+"
+            r"rotation:\s+x:\s+([\-0-9.eE]+)\s+y:\s+([\-0-9.eE]+)\s+z:\s+([\-0-9.eE]+)\s+w:\s+([\-0-9.eE]+)",
+            re.S,
+        )
+        match = pattern.search(text)
+        if not match:
+            return False
+        values = [float(group) for group in match.groups()]
+        pose = type("ToolTranslation", (), {})()
+        pose.x, pose.y, pose.z = values[0], values[1], values[2]
+        orientation = type("ToolRotation", (), {})()
+        orientation.x, orientation.y, orientation.z, orientation.w = values[3], values[4], values[5], values[6]
+        self.tool_pose = pose
+        self.tool_orientation = orientation
+        self.tool_pose_source = "ros_topic_echo_fallback"
+        self.tool_entity_name = self.tool_name
+        self.get_logger().info(
+            f"Recovered {self.tool_name} pose via ROS topic fallback: "
+            f"x={pose.x:.3f} y={pose.y:.3f} z={pose.z:.3f}"
+        )
+        return True
 
     def start_callback(self, msg: Bool):
         if msg.data:
@@ -3538,6 +3591,7 @@ class MoveItPickPlaceNode(Node):
             now = time.monotonic()
             if now - last_log > 2.0:
                 if not tool_ready:
+                    self.try_refresh_tool_pose_from_ros_topic()
                     self.get_logger().info("Waiting for tool pose...")
                 if not self.joint_state_received:
                     self.get_logger().info("Waiting for joint states...")
@@ -3696,6 +3750,18 @@ class MoveItPickPlaceNode(Node):
                 "Physical grasp did not report fresh Gazebo RG6 contact after close."
             )
             if self.physics_grasp_mode:
+                alignment = close_diagnostics.get("alignment") or {}
+                between_prongs = bool(alignment.get("between_prongs"))
+                min_distance = float(close_diagnostics.get("min_finger_link_center_distance", float("inf")))
+                if between_prongs and min_distance <= 0.11:
+                    self.get_logger().warn(
+                        "PHYSICS_GRASP_MODE: no live contact telemetry, but the handle remains "
+                        "between the jaws at close. Proceeding to physical lift verification "
+                        "based on real hammer displacement instead of aborting at CLOSE_GRIPPER."
+                    )
+                    self.tool_attached = False
+                    self.demo_safe_attachment_active = False
+                    return True
                 self.tool_attached = False
                 self.demo_safe_attachment_active = False
                 self.get_logger().error(

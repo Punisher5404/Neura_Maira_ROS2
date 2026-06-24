@@ -1,0 +1,521 @@
+{
+  "controller_summaries": {
+    "greedy": {
+      "action_bound_violations": 0,
+      "average_close_fraction": 0.8720000000000001,
+      "average_execution_time_s": 15.3639618375,
+      "average_grasp_reward": -11.733202890552619,
+      "average_ordering_reward": 76.75090408519893,
+      "average_planning_time_s": 78.10851161179991,
+      "average_total_reward": 65.0177011946463,
+      "average_total_scene_time_s": 148.43834811569997,
+      "controller_label": "greedy",
+      "execution_success_count": 4,
+      "execution_success_rate": 0.4,
+      "grasp_controller": "greedy",
+      "infrastructure_failure_count": 0,
+      "infrastructure_failure_rate": 0.0,
+      "median_total_scene_time_s": 161.8193973049997,
+      "ordering_accuracy": 1.0,
+      "ordering_accuracy_count": 10,
+      "ordering_controller": "greedy",
+      "orphan_process_snapshot_after_run": "32011       24:48 .venv/bin/python -m maira_tool_handover.rl.run_gazebo_controller_comparison --episodes 10 --ordering-controller greedy --grasp-controller greedy --ordering-checkpoint-prefix gazebo_ordering_v2 --grasp-checkpoint-prefix gazebo_grasp_sac --evaluation-seeds 701,702,703,704,705,706,707,708,709,710 --comparison-dir /home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/logs/controller_comparison/comparison_20260615_real_gazebo_eval --reset-mode relaunch --training-motion-mode full --headless --num-tools 4 --tool-classes hammer,screwdriver,wrench,plier --timeout-sec 300\n  44564       02:41 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch /home/zaryab_khan/maira_ws/src/maira_tool_handover/launch/rl_gazebo_epoch_demo.launch.py\n  44617       02:40 gz sim -r -s /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.sdf",
+      "per_requested_class": {
+        "hammer": {
+          "average_grasp_reward": 2.4395060936988475,
+          "average_planning_time_s": 40.80386307424984,
+          "execution_success_count": 2,
+          "execution_success_rate": 0.5,
+          "failure_reasons": [
+            "execution_failed"
+          ],
+          "ordering_accuracy": 1.0,
+          "ordering_accuracy_count": 4,
+          "scene_count": 4
+        },
+        "plier": {
+          "average_grasp_reward": -54.345487564710936,
+          "average_planning_time_s": 157.8148936979989,
+          "execution_success_count": 0,
+          "execution_success_rate": 0.0,
+          "failure_reasons": [
+            "execution_failed"
+          ],
+          "ordering_accuracy": 1.0,
+          "ordering_accuracy_count": 1,
+          "scene_count": 1
+        },
+        "wrench": {
+          "average_grasp_reward": -14.54891314312213,
+          "average_planning_time_s": 92.01095402460018,
+          "execution_success_count": 2,
+          "execution_success_rate": 0.4,
+          "failure_reasons": [
+            "execution_failed"
+          ],
+          "ordering_accuracy": 1.0,
+          "ordering_accuracy_count": 5,
+          "scene_count": 5
+        }
+      },
+      "scene_count": 10
+    },
+    "heuristic": {
+      "action_bound_violations": 0,
+      "average_close_fraction": 0.8719999969005585,
+      "average_execution_time_s": 16.5924260221,
+      "average_grasp_reward": -1.9332753288387892,
+      "average_ordering_reward": 80.94280969699932,
+      "average_planning_time_s": 87.30296174079996,
+      "average_total_reward": 79.00953436816054,
+      "average_total_scene_time_s": 182.1350789165001,
+      "controller_label": "heuristic",
+      "execution_success_count": 5,
+      "execution_success_rate": 0.5,
+      "grasp_controller": "heuristic",
+      "infrastructure_failure_count": 0,
+      "infrastructure_failure_rate": 0.0,
+      "median_total_scene_time_s": 190.65508146650018,
+      "ordering_accuracy": 1.0,
+      "ordering_accuracy_count": 10,
+      "ordering_controller": "heuristic",
+      "orphan_process_snapshot_after_run": "17898       30:23 .venv/bin/python -m maira_tool_handover.rl.run_gazebo_controller_comparison --episodes 10 --ordering-controller heuristic --grasp-controller heuristic --ordering-checkpoint-prefix gazebo_ordering_v2 --grasp-checkpoint-prefix gazebo_grasp_sac --evaluation-seeds 701,702,703,704,705,706,707,708,709,710 --comparison-dir /home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/logs/controller_comparison/comparison_20260615_real_gazebo_eval --reset-mode relaunch --training-motion-mode full --headless --num-tools 4 --tool-classes hammer,screwdriver,wrench,plier --timeout-sec 300\n  30552       03:26 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch /home/zaryab_khan/maira_ws/src/maira_tool_handover/launch/rl_gazebo_epoch_demo.launch.py\n  30605       03:25 gz sim -r -s /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.sdf",
+      "per_requested_class": {
+        "hammer": {
+          "average_grasp_reward": 2.3040947118633195,
+          "average_planning_time_s": 58.877210021749775,
+          "execution_success_count": 2,
+          "execution_success_rate": 0.5,
+          "failure_reasons": [
+            "execution_failed"
+          ],
+          "ordering_accuracy": 1.0,
+          "ordering_accuracy_count": 4,
+          "scene_count": 4
+        },
+        "plier": {
+          "average_grasp_reward": 44.84449375922894,
+          "average_planning_time_s": 84.31534105700116,
+          "execution_success_count": 1,
+          "execution_success_rate": 1.0,
+          "failure_reasons": [],
+          "ordering_accuracy": 1.0,
+          "ordering_accuracy_count": 1,
+          "scene_count": 1
+        },
+        "wrench": {
+          "average_grasp_reward": -14.67872517901402,
+          "average_planning_time_s": 110.64108725279986,
+          "execution_success_count": 2,
+          "execution_success_rate": 0.4,
+          "failure_reasons": [
+            "execution_failed"
+          ],
+          "ordering_accuracy": 1.0,
+          "ordering_accuracy_count": 5,
+          "scene_count": 5
+        }
+      },
+      "scene_count": 10
+    },
+    "rl": {
+      "action_bound_violations": 0,
+      "average_close_fraction": 0.6768799483776092,
+      "average_execution_time_s": 16.477798695,
+      "average_grasp_reward": -2.7938799017739258,
+      "average_ordering_reward": 80.97112711893315,
+      "average_planning_time_s": 93.03328923199983,
+      "average_total_reward": 78.17724721715923,
+      "average_total_scene_time_s": 181.2839169375,
+      "controller_label": "rl_rl",
+      "execution_success_count": 5,
+      "execution_success_rate": 0.5,
+      "grasp_controller": "rl",
+      "infrastructure_failure_count": 0,
+      "infrastructure_failure_rate": 0.0,
+      "median_total_scene_time_s": 192.090736472,
+      "ordering_accuracy": 1.0,
+      "ordering_accuracy_count": 10,
+      "ordering_controller": "rl",
+      "orphan_process_snapshot_after_run": "3718       30:15 .venv/bin/python -m maira_tool_handover.rl.run_gazebo_controller_comparison --episodes 10 --ordering-controller rl --grasp-controller rl --ordering-checkpoint-prefix gazebo_ordering_v2 --grasp-checkpoint-prefix gazebo_grasp_sac --evaluation-seeds 701,702,703,704,705,706,707,708,709,710 --comparison-dir /home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/logs/controller_comparison/comparison_20260615_real_gazebo_eval --reset-mode relaunch --training-motion-mode full --headless --num-tools 4 --tool-classes hammer,screwdriver,wrench,plier --timeout-sec 300\n  16385       02:57 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch /home/zaryab_khan/maira_ws/src/maira_tool_handover/launch/rl_gazebo_epoch_demo.launch.py\n  16438       02:55 gz sim -r -s /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.sdf",
+      "per_requested_class": {
+        "hammer": {
+          "average_grasp_reward": 1.976066259530075,
+          "average_planning_time_s": 47.38493596099991,
+          "execution_success_count": 2,
+          "execution_success_rate": 0.5,
+          "failure_reasons": [
+            "execution_failed"
+          ],
+          "ordering_accuracy": 1.0,
+          "ordering_accuracy_count": 4,
+          "scene_count": 4
+        },
+        "plier": {
+          "average_grasp_reward": -56.03949701648531,
+          "average_planning_time_s": 161.60516729399964,
+          "execution_success_count": 0,
+          "execution_success_rate": 0.0,
+          "failure_reasons": [
+            "execution_failed"
+          ],
+          "ordering_accuracy": 1.0,
+          "ordering_accuracy_count": 1,
+          "scene_count": 1
+        },
+        "wrench": {
+          "average_grasp_reward": 4.039286592125151,
+          "average_planning_time_s": 115.8375962363998,
+          "execution_success_count": 3,
+          "execution_success_rate": 0.6,
+          "failure_reasons": [
+            "execution_failed"
+          ],
+          "ordering_accuracy": 1.0,
+          "ordering_accuracy_count": 5,
+          "scene_count": 5
+        }
+      },
+      "scene_count": 10
+    }
+  },
+  "fairness": {
+    "mismatches": [
+      {
+        "label": "heuristic",
+        "reference": "rl",
+        "seed": 704
+      },
+      {
+        "label": "heuristic",
+        "reference": "rl",
+        "seed": 707
+      },
+      {
+        "label": "greedy",
+        "reference": "rl",
+        "seed": 701
+      },
+      {
+        "label": "greedy",
+        "reference": "rl",
+        "seed": 704
+      },
+      {
+        "label": "greedy",
+        "reference": "rl",
+        "seed": 707
+      },
+      {
+        "label": "greedy",
+        "reference": "rl",
+        "seed": 709
+      }
+    ],
+    "scene_equivalent": false
+  },
+  "integrity": {
+    "details": {
+      "counters": {
+        "after": {
+          "global_environment_episode_index": 682,
+          "grasp_training_episode_count": 676,
+          "ordering_training_episode_count": 3101
+        },
+        "before": {
+          "global_environment_episode_index": 682,
+          "grasp_training_episode_count": 676,
+          "ordering_training_episode_count": 3101
+        },
+        "unchanged": true
+      },
+      "current_progress": {
+        "after": {
+          "exists": true,
+          "mtime_ns": 1781497424203425325,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/logs/gazebo_online_rl/current_training_progress.json",
+          "sha256": "6404be23bc6f82ab27ec8ddcbd132e562fc4095667a96aa163feba9fa95248ab",
+          "size": 903
+        },
+        "before": {
+          "exists": true,
+          "mtime_ns": 1781497424203425325,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/logs/gazebo_online_rl/current_training_progress.json",
+          "sha256": "6404be23bc6f82ab27ec8ddcbd132e562fc4095667a96aa163feba9fa95248ab",
+          "size": 903
+        },
+        "unchanged": true
+      },
+      "environment_state": {
+        "after": {
+          "exists": true,
+          "mtime_ns": 1781497423943183400,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_environment_training_state.json",
+          "sha256": "93f75613d31bb49212c37f39eb7dd682a98286bc04031fbec58e3de9e98f422a",
+          "size": 277
+        },
+        "before": {
+          "exists": true,
+          "mtime_ns": 1781497423943183400,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_environment_training_state.json",
+          "sha256": "93f75613d31bb49212c37f39eb7dd682a98286bc04031fbec58e3de9e98f422a",
+          "size": 277
+        },
+        "unchanged": true
+      },
+      "grasp_best": {
+        "after": {
+          "exists": true,
+          "mtime_ns": 1781359616586570381,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_grasp_sac_best.zip",
+          "sha256": "6dac85237c123d5c8cec054bf29287072a6879c849c21aa9bcb630d391810a31",
+          "size": 230871
+        },
+        "before": {
+          "exists": true,
+          "mtime_ns": 1781359616586570381,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_grasp_sac_best.zip",
+          "sha256": "6dac85237c123d5c8cec054bf29287072a6879c849c21aa9bcb630d391810a31",
+          "size": 230871
+        },
+        "unchanged": true
+      },
+      "grasp_latest": {
+        "after": {
+          "exists": true,
+          "mtime_ns": 1781497423959706696,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_grasp_sac_latest.zip",
+          "sha256": "9e603ac1d524ca358a68c7d3c293440a1ec8056e475cb810ffb6dc5b103ff9f7",
+          "size": 230871
+        },
+        "before": {
+          "exists": true,
+          "mtime_ns": 1781497423959706696,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_grasp_sac_latest.zip",
+          "sha256": "9e603ac1d524ca358a68c7d3c293440a1ec8056e475cb810ffb6dc5b103ff9f7",
+          "size": 230871
+        },
+        "unchanged": true
+      },
+      "grasp_state": {
+        "after": {
+          "exists": false,
+          "mtime_ns": null,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_grasp_sac_training_state.json",
+          "sha256": null,
+          "size": null
+        },
+        "before": {
+          "exists": false,
+          "mtime_ns": null,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_grasp_sac_training_state.json",
+          "sha256": null,
+          "size": null
+        },
+        "unchanged": true
+      },
+      "ordering_best": {
+        "after": {
+          "exists": true,
+          "mtime_ns": 1781382868014010109,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_ordering_v2_best.zip",
+          "sha256": "2014b818d7aef6a742cfacb7d88f3d45ff3dbfc8a781f2f82e63be46bcef5d29",
+          "size": 299603
+        },
+        "before": {
+          "exists": true,
+          "mtime_ns": 1781382868014010109,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_ordering_v2_best.zip",
+          "sha256": "2014b818d7aef6a742cfacb7d88f3d45ff3dbfc8a781f2f82e63be46bcef5d29",
+          "size": 299603
+        },
+        "unchanged": true
+      },
+      "ordering_latest": {
+        "after": {
+          "exists": true,
+          "mtime_ns": 1781497423955575872,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_ordering_v2_latest.zip",
+          "sha256": "3778be423d8d2f618a273ca497ced81f667b9f5d1deeebbd76ba6a133c952293",
+          "size": 299603
+        },
+        "before": {
+          "exists": true,
+          "mtime_ns": 1781497423955575872,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_ordering_v2_latest.zip",
+          "sha256": "3778be423d8d2f618a273ca497ced81f667b9f5d1deeebbd76ba6a133c952293",
+          "size": 299603
+        },
+        "unchanged": true
+      },
+      "ordering_state": {
+        "after": {
+          "exists": true,
+          "mtime_ns": 1781497423955575872,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_ordering_v2_training_state.json",
+          "sha256": "cc64344674e3f6712fc1d25e274190c353b70b0566fff514ebc483e28cb9be63",
+          "size": 425
+        },
+        "before": {
+          "exists": true,
+          "mtime_ns": 1781497423955575872,
+          "path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/gazebo_ordering_v2_training_state.json",
+          "sha256": "cc64344674e3f6712fc1d25e274190c353b70b0566fff514ebc483e28cb9be63",
+          "size": 425
+        },
+        "unchanged": true
+      }
+    },
+    "unchanged": true
+  },
+  "paired_scene_rows": [
+    {
+      "RL execution": false,
+      "RL scene time": "153.28",
+      "RL selected class": "wrench",
+      "greedy execution": false,
+      "greedy scene time": "115.20",
+      "greedy selected class": "wrench",
+      "heuristic execution": false,
+      "heuristic scene time": "115.32",
+      "heuristic selected class": "wrench",
+      "requested class": "wrench",
+      "seed": 701
+    },
+    {
+      "RL execution": true,
+      "RL scene time": "186.39",
+      "RL selected class": "hammer",
+      "greedy execution": true,
+      "greedy scene time": "161.92",
+      "greedy selected class": "hammer",
+      "heuristic execution": true,
+      "heuristic scene time": "180.16",
+      "heuristic selected class": "hammer",
+      "requested class": "hammer",
+      "seed": 702
+    },
+    {
+      "RL execution": false,
+      "RL scene time": "120.11",
+      "RL selected class": "hammer",
+      "greedy execution": false,
+      "greedy scene time": "94.11",
+      "greedy selected class": "hammer",
+      "heuristic execution": false,
+      "heuristic scene time": "131.32",
+      "heuristic selected class": "hammer",
+      "requested class": "hammer",
+      "seed": 703
+    },
+    {
+      "RL execution": true,
+      "RL scene time": "197.79",
+      "RL selected class": "wrench",
+      "greedy execution": false,
+      "greedy scene time": "130.25",
+      "greedy selected class": "wrench",
+      "heuristic execution": false,
+      "heuristic scene time": "180.48",
+      "heuristic selected class": "wrench",
+      "requested class": "wrench",
+      "seed": 704
+    },
+    {
+      "RL execution": false,
+      "RL scene time": "205.69",
+      "RL selected class": "wrench",
+      "greedy execution": false,
+      "greedy scene time": "161.72",
+      "greedy selected class": "wrench",
+      "heuristic execution": false,
+      "heuristic scene time": "200.83",
+      "heuristic selected class": "wrench",
+      "requested class": "wrench",
+      "seed": 705
+    },
+    {
+      "RL execution": true,
+      "RL scene time": "227.12",
+      "RL selected class": "wrench",
+      "greedy execution": true,
+      "greedy scene time": "178.81",
+      "greedy selected class": "wrench",
+      "heuristic execution": true,
+      "heuristic scene time": "217.07",
+      "heuristic selected class": "wrench",
+      "requested class": "wrench",
+      "seed": 706
+    },
+    {
+      "RL execution": true,
+      "RL scene time": "199.22",
+      "RL selected class": "hammer",
+      "greedy execution": true,
+      "greedy scene time": "185.81",
+      "greedy selected class": "hammer",
+      "heuristic execution": true,
+      "heuristic scene time": "233.37",
+      "heuristic selected class": "hammer",
+      "requested class": "hammer",
+      "seed": 707
+    },
+    {
+      "RL execution": false,
+      "RL scene time": "125.32",
+      "RL selected class": "hammer",
+      "greedy execution": false,
+      "greedy scene time": "104.05",
+      "greedy selected class": "hammer",
+      "heuristic execution": false,
+      "heuristic scene time": "132.02",
+      "heuristic selected class": "hammer",
+      "requested class": "hammer",
+      "seed": 708
+    },
+    {
+      "RL execution": true,
+      "RL scene time": "220.03",
+      "RL selected class": "wrench",
+      "greedy execution": true,
+      "greedy scene time": "190.56",
+      "greedy selected class": "wrench",
+      "heuristic execution": true,
+      "heuristic scene time": "224.42",
+      "heuristic selected class": "wrench",
+      "requested class": "wrench",
+      "seed": 709
+    },
+    {
+      "RL execution": false,
+      "RL scene time": "177.89",
+      "RL selected class": "plier",
+      "greedy execution": false,
+      "greedy scene time": "161.96",
+      "greedy selected class": "plier",
+      "heuristic execution": true,
+      "heuristic scene time": "206.36",
+      "heuristic selected class": "plier",
+      "requested class": "plier",
+      "seed": 710
+    }
+  ],
+  "paired_win_loss_tie": {
+    "greedy": 8,
+    "heuristic": 1,
+    "rl": 1,
+    "ties": 0
+  },
+  "seeds": [
+    701,
+    702,
+    703,
+    704,
+    705,
+    706,
+    707,
+    708,
+    709,
+    710
+  ]
+}

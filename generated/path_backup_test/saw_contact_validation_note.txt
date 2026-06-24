@@ -1,0 +1,23 @@
+Live Saw Contact Validation Note
+Date: 2026-03-13
+Launch stack: /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project_path_backup_test.sh
+World: /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.path_backup_test.sdf
+Model: /home/zaryab_khan/maira_ws/models/saw/model.sdf
+
+Method
+- Relaunched the current path_backup_test stack live.
+- Captured overview imagery before and after a settle window.
+- Sampled the live saw pose from /world/empty/pose/info before and after settling.
+
+Live result
+- Start pose: [0.6053279234075668, -0.07034714811065626, 0.7343732541125484]
+- End pose: [0.6033492414577872, -0.06726061416912049, 0.7360558766859635]
+- Delta position: [-0.001979, 0.003087, 0.001683]
+- Overview evidence:
+  - /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_before_overview.png
+  - /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_after_overview.png
+
+Assessment
+- In this fresh live run, the saw no longer appears visibly embedded into the table.
+- The settle-window drift was small, on the order of a few millimeters, rather than the earlier visibly untrustworthy behavior.
+- The saw issue looks improved enough to treat as fixed for this backup/test branch, with the caveat that it still settles dynamically rather than behaving as a perfectly frozen object.

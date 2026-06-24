@@ -1,0 +1,326 @@
+{
+  "best_policy_table": {
+    "average_reward": {
+      "policy": "grasp_heuristic_alignment",
+      "value": 19.391676368689076
+    },
+    "completion_rate": {
+      "policy": "grasp_heuristic_alignment",
+      "value": 0.98
+    },
+    "force_proxy": {
+      "policy": "ordering_fixed_order",
+      "value": 0.0
+    },
+    "joint_cost": {
+      "policy": "grasp_fixed_center",
+      "value": 0.0
+    },
+    "latency_ms": {
+      "policy": "grasp_random",
+      "value": 4.4358956886995635
+    },
+    "makespan": {
+      "policy": "grasp_heuristic_alignment",
+      "value": 0.22400000000000003
+    },
+    "path_length": {
+      "policy": "grasp_fixed_center",
+      "value": 0.0
+    },
+    "safety_score": {
+      "policy": "ordering_lowest_risk",
+      "value": 99.30599999547005
+    },
+    "sequencing_accuracy": {
+      "policy": "grasp_random",
+      "value": 1.0
+    },
+    "smoothness": {
+      "policy": "grasp_fixed_center",
+      "value": 0.0
+    },
+    "tracking_error": {
+      "policy": "grasp_heuristic_alignment",
+      "value": 3.646449540095631e-10
+    }
+  },
+  "diagnosis": {
+    "grasp": {
+      "beat_fixed_center_final": false,
+      "beat_heuristic_alignment_final": false,
+      "beat_random_final": true,
+      "likely_issues": [
+        "reward shaping favors contact/between-prongs proxies but not robust mini-lift success strongly enough under stochastic resets",
+        "surrogate environment remains highly stochastic, so deterministic SAC evaluation is noisy and may overfit narrow action patterns",
+        "heuristic alignment baseline is very strong and near-solved for this surrogate, leaving little room for SAC to win without imitation or richer state",
+        "observation omits richer local geometry/contact history and the policy may exploit low-motion behavior instead of reliable grasp closure"
+      ]
+    },
+    "ordering": {
+      "beat_fixed_order_final": false,
+      "beat_greedy_time_final": false,
+      "beat_lowest_risk_final": false,
+      "beat_nearest_final": false,
+      "beat_random_final": true,
+      "beat_weighted_final": false,
+      "likely_issues": [
+        "reward balances completion and path cost, but PPO is not consistently converging to the best heuristics under current stochastic success model",
+        "ordering reward still punishes failed retrievals heavily, and PPO appears sensitive to surrogate randomness and retry noise",
+        "greedy-time and lowest-risk heuristics remain strong because the surrogate dynamics are close to the assumptions those heuristics encode"
+      ]
+    }
+  },
+  "final_iteration_table": {
+    "grasp_fixed_center": {
+      "average_reward": 4.42,
+      "completion_rate": 0.86,
+      "force_proxy": 0.9839999914169312,
+      "joint_cost": 0.0,
+      "latency_ms": 4.4358956886995635,
+      "makespan": 0.628,
+      "path_length": 0.0,
+      "safety_score": 96.06400003433228,
+      "sequencing_accuracy": 1.0,
+      "smoothness": 0.0,
+      "tracking_error": 0.027930249072622915
+    },
+    "grasp_heuristic_alignment": {
+      "average_reward": 19.391676368689076,
+      "completion_rate": 0.98,
+      "force_proxy": 0.8199999928474426,
+      "joint_cost": 0.8416181565546106,
+      "latency_ms": 4.4358956886995635,
+      "makespan": 0.22400000000000003,
+      "path_length": 0.014178855549544097,
+      "safety_score": 96.25299185258604,
+      "sequencing_accuracy": 1.0,
+      "smoothness": 0.013401635204838978,
+      "tracking_error": 3.646449540095631e-10
+    },
+    "grasp_random": {
+      "average_reward": -8.986348192961886,
+      "completion_rate": 0.46,
+      "force_proxy": 0.5500826653838158,
+      "joint_cost": 3.0793127371463926,
+      "latency_ms": 4.4358956886995635,
+      "makespan": 0.6960000000000001,
+      "path_length": 0.0567748482665047,
+      "safety_score": 89.73619187042117,
+      "sequencing_accuracy": 1.0,
+      "smoothness": 0.09269549360871315,
+      "tracking_error": 0.06480852743247857
+    },
+    "grasp_rl": {
+      "average_reward": -0.4350939084216952,
+      "completion_rate": 0.64,
+      "force_proxy": 0.6435764563083649,
+      "joint_cost": 0.7754695421084762,
+      "latency_ms": 4.4358956886995635,
+      "makespan": 0.6040000000000001,
+      "path_length": 0.05359287926927209,
+      "safety_score": 92.9412089374646,
+      "sequencing_accuracy": 1.0,
+      "smoothness": 0.016897047460389635,
+      "tracking_error": 0.03906958582557165
+    },
+    "ordering_fixed_order": {
+      "average_reward": -6.297506863474846,
+      "completion_rate": 0.7400000041723251,
+      "force_proxy": 0.0,
+      "joint_cost": 26.015079027339816,
+      "latency_ms": 7.671317146430844,
+      "makespan": 5.94,
+      "path_length": 0.9550137269496918,
+      "safety_score": 98.42999998793006,
+      "sequencing_accuracy": 0.7400000041723251,
+      "smoothness": 0.11400000241398812,
+      "tracking_error": 0.5058392378687858
+    },
+    "ordering_greedy_time": {
+      "average_reward": 15.443386072032153,
+      "completion_rate": 0.8733333390951157,
+      "force_proxy": 0.0,
+      "joint_cost": 27.376974747255446,
+      "latency_ms": 7.671317146430844,
+      "makespan": 5.61,
+      "path_length": 1.3532278559356927,
+      "safety_score": 99.11399999558925,
+      "sequencing_accuracy": 0.8733333390951157,
+      "smoothness": 0.09720000088214874,
+      "tracking_error": 0.4748052453994751
+    },
+    "ordering_lowest_risk": {
+      "average_reward": 14.50611574921757,
+      "completion_rate": 0.8666666722297669,
+      "force_proxy": 0.0,
+      "joint_cost": 25.50438308402896,
+      "latency_ms": 7.671317146430844,
+      "makespan": 5.655,
+      "path_length": 1.1077685015648604,
+      "safety_score": 99.30599999547005,
+      "sequencing_accuracy": 0.8666666722297669,
+      "smoothness": 0.0988000009059906,
+      "tracking_error": 0.574550575017929
+    },
+    "ordering_nearest": {
+      "average_reward": -14.686587744019926,
+      "completion_rate": 0.7266666704416275,
+      "force_proxy": 0.0,
+      "joint_cost": 25.63285792283714,
+      "latency_ms": 7.671317146430844,
+      "makespan": 6.3,
+      "path_length": 0.7731754880398511,
+      "safety_score": 98.17799998655916,
+      "sequencing_accuracy": 0.7266666704416275,
+      "smoothness": 0.12440000268816949,
+      "tracking_error": 0.518699259608984
+    },
+    "ordering_random": {
+      "average_reward": -114.67411310798302,
+      "completion_rate": 0.5666666781902313,
+      "force_proxy": 0.016,
+      "joint_cost": 41.10368235401809,
+      "latency_ms": 7.671317146430844,
+      "makespan": 8.37,
+      "path_length": 2.824226215966046,
+      "safety_score": 95.59200000202657,
+      "sequencing_accuracy": 0.5666666781902313,
+      "smoothness": 0.14879999959468843,
+      "tracking_error": 0.4282252238690853
+    },
+    "ordering_rl": {
+      "average_reward": -53.34271594773978,
+      "completion_rate": 0.7066666769981385,
+      "force_proxy": 0.0,
+      "joint_cost": 31.548360211476684,
+      "latency_ms": 7.671317146430844,
+      "makespan": 7.155,
+      "path_length": 1.40543189547956,
+      "safety_score": 98.65799999222159,
+      "sequencing_accuracy": 0.7066666769981385,
+      "smoothness": 0.14840000155568123,
+      "tracking_error": 0.4421042224764824
+    },
+    "ordering_weighted": {
+      "average_reward": 8.82743836004287,
+      "completion_rate": 0.826666671037674,
+      "force_proxy": 0.0,
+      "joint_cost": 24.496056764051318,
+      "latency_ms": 7.671317146430844,
+      "makespan": 5.775,
+      "path_length": 0.9451232799142599,
+      "safety_score": 99.2779999922216,
+      "sequencing_accuracy": 0.826666671037674,
+      "smoothness": 0.10440000155568123,
+      "tracking_error": 0.5310346049070358
+    }
+  },
+  "recommendation": {
+    "backup_next_task": "Train ordering-only for a longer run after reward tuning or curriculum adjustment.",
+    "exact_next_command": "cd /home/zaryab_khan/maira_ws && PYTHONPATH=src/maira_tool_handover .venv/bin/python -m maira_tool_handover.rl.run_rl_iterations --mode train-and-evaluate --controllers grasp --iterations 100 --grasp-timesteps-per-iter 2000 --ordering-timesteps-per-iter 0 --eval-episodes 50 --save-every 5 --eval-every 5 --resume --no-gazebo",
+    "primary_next_task": "Tune grasp reward and state design, then rerun 100-iteration grasp-only training.",
+    "run_1000_now": false
+  },
+  "run_overview": {
+    "completed_iterations": 100,
+    "evaluated_iterations": 20,
+    "iteration_numbers": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100
+    ],
+    "latest_iteration": 100,
+    "policy_checkpoint_count": 51,
+    "run_dir": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/logs/iteration_runs/run_20260607_001823"
+  },
+  "trend": {
+    "best_grasp_completion_rate": 0.76,
+    "best_grasp_iteration": 85,
+    "best_ordering_completion_rate": 0.8533333390951157,
+    "best_ordering_iteration": 80,
+    "grasp_best_heuristic_avg_completion_rate": 0.9800000000000001,
+    "grasp_delta": -0.07999999999999996,
+    "grasp_final_completion_rate": 0.64,
+    "grasp_first_completion_rate": 0.72,
+    "grasp_rl_avg_completion_rate": 0.629,
+    "ordering_best_heuristic_avg_completion_rate": 0.8733333390951156,
+    "ordering_delta": -0.11999999582767484,
+    "ordering_final_completion_rate": 0.7066666769981385,
+    "ordering_first_completion_rate": 0.8266666728258133,
+    "ordering_rl_avg_completion_rate": 0.8070000059902668,
+    "worst_grasp_completion_rate": 0.44,
+    "worst_grasp_iteration": 55,
+    "worst_ordering_completion_rate": 0.7066666769981385,
+    "worst_ordering_iteration": 100
+  },
+  "trend_table": [
+    {
+      "grasp_best_heuristic_completion_rate": 0.98,
+      "grasp_rl_completion_rate": 0.72,
+      "grasp_rl_vs_best_gap": -0.26,
+      "iteration": 5,
+      "label": "first_evaluated",
+      "ordering_best_heuristic_completion_rate": 0.8733333390951157,
+      "ordering_rl_completion_rate": 0.8266666728258133,
+      "ordering_rl_vs_best_gap": -0.04666666626930238
+    },
+    {
+      "grasp_best_heuristic_completion_rate": 0.98,
+      "grasp_rl_completion_rate": 0.44,
+      "grasp_rl_vs_best_gap": -0.54,
+      "iteration": 55,
+      "label": "mid_evaluated",
+      "ordering_best_heuristic_completion_rate": 0.8733333390951157,
+      "ordering_rl_completion_rate": 0.8333333384990692,
+      "ordering_rl_vs_best_gap": -0.04000000059604647
+    },
+    {
+      "grasp_best_heuristic_completion_rate": 0.98,
+      "grasp_rl_completion_rate": 0.64,
+      "grasp_rl_vs_best_gap": -0.33999999999999997,
+      "iteration": 100,
+      "label": "final_evaluated",
+      "ordering_best_heuristic_completion_rate": 0.8733333390951157,
+      "ordering_rl_completion_rate": 0.7066666769981385,
+      "ordering_rl_vs_best_gap": -0.16666666209697723
+    },
+    {
+      "grasp_best_heuristic_completion_rate": 0.98,
+      "grasp_rl_completion_rate": 0.76,
+      "grasp_rl_vs_best_gap": -0.21999999999999997,
+      "iteration": 85,
+      "label": "best_grasp_rl_iter",
+      "ordering_best_heuristic_completion_rate": 0.8733333390951157,
+      "ordering_rl_completion_rate": 0.8466666728258133,
+      "ordering_rl_vs_best_gap": -0.026666666269302364
+    },
+    {
+      "grasp_best_heuristic_completion_rate": 0.98,
+      "grasp_rl_completion_rate": 0.68,
+      "grasp_rl_vs_best_gap": -0.29999999999999993,
+      "iteration": 80,
+      "label": "best_ordering_rl_iter",
+      "ordering_best_heuristic_completion_rate": 0.8733333390951157,
+      "ordering_rl_completion_rate": 0.8533333390951157,
+      "ordering_rl_vs_best_gap": -0.020000000000000018
+    }
+  ]
+}

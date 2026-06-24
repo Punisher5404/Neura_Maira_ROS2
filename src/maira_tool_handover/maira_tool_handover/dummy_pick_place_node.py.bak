@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+import time
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import Float64MultiArray
+from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
+
+class DummyPickPlaceNode(Node):
+    def __init__(self):
+        super().__init__("dummy_pick_place")
+        self.declare_parameter("arm_topic", "/arm_controller/joint_trajectory")
+        self.declare_parameter("gripper_topic", "/rg6_reference_controller/commands")
+        self.declare_parameter("step_duration", 3.0)
+
+        self.arm_pub = self.create_publisher(JointTrajectory, self.get_parameter("arm_topic").value, 10)
+        self.gripper_pub = self.create_publisher(Float64MultiArray, self.get_parameter("gripper_topic").value, 10)
+
+        self.joint_names = [
+            "maira7M_joint1", "maira7M_joint2", "maira7M_joint3",
+            "maira7M_joint4", "maira7M_joint5", "maira7M_joint6", "maira7M_joint7"
+        ]
+
+        # Approximate joint positions (in radians)
+        self.positions = {
+            "HOME": [0.0, -0.5, 0.8, 0.0, 1.2, 0.0, 0.0],
+            "PREGRASP": [0.0, -0.2, 1.2, 0.0, 1.0, 0.0, 0.0],  # Above screwdriver (0.7, 0, 0.2)
+            "GRASP": [0.0, 0.0, 1.4, 0.0, 0.8, 0.0, 0.0],     # Down to screwdriver (0.7, 0, 0.05)
+            "LIFT": [0.0, -0.4, 0.8, 0.0, 1.2, 0.0, 0.0],      # Lifted
+            "PLACE_PRE": [1.57, -0.2, 1.2, 0.0, 1.0, 0.0, 0.0], # Above drop zone (0, 0.7, 0.2)
+            "PLACE": [1.57, 0.0, 1.4, 0.0, 0.8, 0.0, 0.0],      # Down to drop zone
+        }
+
+        self.gripper_open = [0.0]
+        self.gripper_close = [0.78]
+
+        self.timer = self.create_timer(2.0, self.run_state_machine)
+        self.state_index = 0
+        self.states = [
+            ("WAIT", None, None),
+            ("HOME", "arm", self.positions["HOME"]),
+            ("OPEN", "gripper", self.gripper_open),
+            ("PREGRASP", "arm", self.positions["PREGRASP"]),
+            ("GRASP", "arm", self.positions["GRASP"]),
+            ("CLOSE", "gripper", self.gripper_close),
+            ("LIFT", "arm", self.positions["LIFT"]),
+            ("PLACE_PRE", "arm", self.positions["PLACE_PRE"]),
+            ("PLACE", "arm", self.positions["PLACE"]),
+            ("OPEN_FINAL", "gripper", self.gripper_open),
+            ("HOME_FINAL", "arm", self.positions["HOME"]),
+            ("DONE", None, None)
+        ]
+        
+        self.start_time = time.time()
+        self.get_logger().info("Dummy Pick and Place Node Started. Waiting for 5s...")
+
+    def run_state_machine(self):
+        if time.time() - self.start_time < 5.0:
+            return
+
+        if self.state_index >= len(self.states):
+            self.get_logger().info("Pick and Place Demo Finished.")
+            self.timer.cancel()
+            return
+
+        state_name, type, cmd = self.states[self.state_index]
+        self.get_logger().info(f"Executing State: {state_name}")
+
+        if type == "arm":
+            self.publish_arm(cmd)
+        elif type == "gripper":
+            self.publish_gripper(cmd)
+
+        self.state_index += 1
+
+    def publish_arm(self, pos):
+        msg = JointTrajectory()
+        msg.joint_names = self.joint_names
+        point = JointTrajectoryPoint()
+        point.positions = [float(p) for p in pos]
+        point.time_from_start.sec = int(self.get_parameter("step_duration").value)
+        msg.points.append(point)
+        self.arm_pub.publish(msg)
+
+    def publish_gripper(self, val):
+        msg = Float64MultiArray()
+        msg.data = [float(v) for v in val]
+        self.gripper_pub.publish(msg)
+
+def main():
+    rclpy.init()
+    node = DummyPickPlaceNode()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+if __name__ == "__main__":
+    main()

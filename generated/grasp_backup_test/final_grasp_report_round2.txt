@@ -1,0 +1,69 @@
+Grasp Backup Test Final Report Round 2
+Date: 2026-03-12
+
+Files inspected:
+- /home/zaryab_khan/maira_ws/models/screwdriver/model.sdf
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.grasp_backup_test.sdf
+- /home/zaryab_khan/maira_ws/scripts/grasp_screwdriver_backup_test.py
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/grasp_test_summary.txt
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/final_grasp_report.txt
+
+Files created:
+- /home/zaryab_khan/maira_ws/models/screwdriver_grasp/model.config
+- /home/zaryab_khan/maira_ws/models/screwdriver_grasp/model.sdf
+- /home/zaryab_khan/maira_ws/models/screwdriver_grasp/meshes/screwdriver.stl
+
+Files modified:
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.grasp_backup_test.sdf
+- /home/zaryab_khan/maira_ws/scripts/grasp_screwdriver_backup_test.py
+
+Original non-backup files modified:
+- None
+
+What changed about the screwdriver collision/reference setup:
+- created a new grasp-only model variant named screwdriver_grasp
+- centered the link origin and collision box so the live Gazebo model pose is the graspable body center
+- kept the screwdriver STL as the visual mesh
+- reduced the screwdriver collision to a centered grasp-friendly box: 0.030 x 0.165 x 0.030 m
+- increased screwdriver-only friction to mu=1.6, mu2=1.6
+- updated the grasp-only world to spawn model://screwdriver_grasp instead of model://screwdriver
+- moved the grasp-only screwdriver spawn to a clean, isolated table pose: 0.58 0.12 0.770 0 0 0.0
+
+What changed about the grasp script:
+- switched target_tool from screwdriver to screwdriver_grasp
+- fixed the target-pose logic to read the live Gazebo pose of the centered model
+- added URDF-based live IK target generation for pre-grasp, grasp, and lift stages
+- fixed a parsing bug that previously allowed the live-pose parser to bleed into the next model block
+- performed one final reduced-height, maximum-close retry after the centered-model test still failed
+
+Physical grasp attempts executed in this round:
+- Attempt A: centered screwdriver_grasp model with live-pose target, open=0.55, close=1.25. Failed.
+- Attempt B: same centered model, parser fixed to target the correct model, open=0.55, close=1.25. Failed.
+- Attempt C: same centered model, lower grasp height and close=1.30. Failed.
+
+Observed result:
+- grasp_succeeded = False
+- screwdriver_grasp did not lift off the table
+- before_pose and after_pose remained exactly at x=0.58, y=0.12, z=0.7649991345673339 in the final attempt
+- overview evidence shows the robot moved, but the gripper still did not close on the screwdriver body
+
+Exact remaining blocker:
+- the screwdriver collision/reference-center problem is fixed, but the hard-coded arm/gripper execution path still does not bring the RG6 fingers onto the screwdriver body in simulation
+- in the final centered-model attempt, the overview images show the arm moving to the table region while the screwdriver remains untouched and stationary
+- this means the dominant blocker is now end-effector placement / contact execution, not screwdriver model centering
+- a more explicit end-effector target verification loop is needed before closing, for example checking the actual gripper pose against the intended grasp point and rejecting trajectories that leave the fingers offset from the target
+
+Saved evidence files:
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/before_grasp_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/grasp_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/close_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/lift_high_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/before_grasp_maira.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/grasp_maira.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/close_maira.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/lift_high_maira.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/grasp_test_summary.txt
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/final_grasp_report_round2.txt
+
+Next best step:
+- add explicit measurement of world->rg6_grasp_frame and fingertip positions at each stage, then gate the close command on a verified near-target pre-grasp pose before retrying pickup

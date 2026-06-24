@@ -1,0 +1,1288 @@
+{
+  "action_mean": [
+    -0.1148013323545456,
+    -0.11185938119888306,
+    -0.05380641296505928,
+    -0.14179253578186035,
+    0.18125957250595093
+  ],
+  "action_saturation_flags": [
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "action_std": [
+    0.36731454730033875,
+    0.36737558245658875,
+    0.36741015315055847,
+    0.3669401705265045,
+    0.36774763464927673
+  ],
+  "bounded_grasp_action": [
+    -0.004411428235471249,
+    -0.00753951258957386,
+    -0.002681104000657797,
+    0.06536999344825745,
+    0.868223249912262
+  ],
+  "checkpoint_saved": true,
+  "class_mapping": {
+    "hammer": 0,
+    "plier": 3,
+    "screwdriver": 1,
+    "wrench": 2
+  },
+  "close_phase": "PICK_GRASP_DESCEND",
+  "consecutive_infrastructure_failures": 0,
+  "correct_selection": true,
+  "episode_recoverable": false,
+  "execution_success": true,
+  "failure_reason": null,
+  "final_pickup_pose": {
+    "x": 0.7048718162069966,
+    "y": 0.022706337877550137,
+    "yaw_proxy": 1.0918623176630156,
+    "z": 0.3483169857748058
+  },
+  "final_pose_query_error": null,
+  "final_pose_query_success": true,
+  "gazebo_restarted": false,
+  "global_environment_episode_index": 464,
+  "global_episode_index": 464,
+  "grasp_action": [
+    -0.004411428235471249,
+    -0.00753951258957386,
+    -0.002681104000657797,
+    0.06536999344825745,
+    0.868223249912262
+  ],
+  "grasp_algorithm": "custom_reinforce_tanh_v2",
+  "grasp_checkpoint_loaded": true,
+  "grasp_checkpoint_prefix": "gazebo_grasp_sac",
+  "grasp_correction": [
+    -0.004411428235471249,
+    -0.00753951258957386,
+    -0.002681104000657797,
+    0.06536999344825745
+  ],
+  "grasp_initialization": "resumed",
+  "grasp_observation": [
+    0.35021355748176575,
+    -0.26990413665771484,
+    -0.4290018677711487,
+    0.4910077452659607,
+    0.8711552023887634,
+    0.550000011920929,
+    0.3499999940395355,
+    0.0,
+    0.0
+  ],
+  "grasp_policy": "grasp_rl_online",
+  "grasp_reward_breakdown": {
+    "action_magnitude_penalty": -0.39603314912402765,
+    "close_fraction_penalty": 0.0,
+    "collision_penalty": 0.0,
+    "gripper_actuation_reward": 4.0,
+    "joint_cost_penalty": -1.111024554532942,
+    "lift_reward": 0.0,
+    "makespan_penalty": -1.2390461720666888,
+    "motion_success_reward": 6.0,
+    "physical_tool_motion_reward": 0.0,
+    "planning_failure_penalty": 0.0,
+    "position_error_reward": 11.98162313696976,
+    "reach_reward": 25.0,
+    "retrieval_reward": 0.0,
+    "saturation_penalty": -0.0,
+    "timeout_penalty": 0.0,
+    "total": 44.235519261246104,
+    "yaw_alignment_reward": 0.0
+  },
+  "grasp_success": null,
+  "grasp_success_available": false,
+  "grasp_training_episode_count": 464,
+  "grasp_update": {
+    "advantage": 0.6897187893190151,
+    "algorithm": "custom_reinforce_tanh_v2",
+    "baseline": 14.039189341184203,
+    "entropy": 2.0875940322875977,
+    "grad_norm": 9.157230377197266,
+    "loss": 0.654051661491394
+  },
+  "gripper_command_result": {
+    "close_command_result": {
+      "after_state": {
+        "rg6_finger_1_finger_tip_joint": 0.20674173264813347,
+        "rg6_finger_1_safety_shield_joint": 0.2880268164595581,
+        "rg6_finger_1_truss_arm_joint": -3.4363786207548666e-09,
+        "rg6_finger_2_finger_tip_joint": 0.29207590375345427,
+        "rg6_finger_2_safety_shield_joint": 0.2866095996533105,
+        "rg6_finger_2_truss_arm_joint": 0.27634200171136775,
+        "rg6_joint": 0.25069942448983196,
+        "rg6_mirror_joint": 0.2708270721267886
+      },
+      "before_state": {
+        "rg6_finger_1_finger_tip_joint": 2.601560157892372e-11,
+        "rg6_finger_1_safety_shield_joint": 8.148267217206184e-14,
+        "rg6_finger_1_truss_arm_joint": -3.798343720887427e-09,
+        "rg6_finger_2_finger_tip_joint": 3.310778246608942e-12,
+        "rg6_finger_2_safety_shield_joint": -1.116236225955254e-12,
+        "rg6_finger_2_truss_arm_joint": -2.100262026794031e-12,
+        "rg6_joint": 4.992476069089934e-05,
+        "rg6_mirror_joint": -5.220227375368758e-14
+      },
+      "close_fraction": 0.868223249912262,
+      "command_topic": "/rg6_reference_controller/commands",
+      "command_value": 0.868223249912262,
+      "event": "gripper_close",
+      "joint_names": [
+        "rg6_joint",
+        "rg6_mirror_joint",
+        "rg6_finger_1_truss_arm_joint",
+        "rg6_finger_1_safety_shield_joint",
+        "rg6_finger_1_finger_tip_joint",
+        "rg6_finger_2_truss_arm_joint",
+        "rg6_finger_2_safety_shield_joint",
+        "rg6_finger_2_finger_tip_joint"
+      ],
+      "message_type": "std_msgs/msg/Float64MultiArray",
+      "moved_detected": true,
+      "phase_name": "PICK_GRASP_DESCEND",
+      "success": true
+    },
+    "close_fraction": 0.868223249912262,
+    "close_phase": "PICK_GRASP_DESCEND",
+    "command_topic": "/rg6_reference_controller/commands",
+    "joint_names": [
+      "rg6_joint",
+      "rg6_mirror_joint",
+      "rg6_finger_1_truss_arm_joint",
+      "rg6_finger_1_safety_shield_joint",
+      "rg6_finger_1_finger_tip_joint",
+      "rg6_finger_2_truss_arm_joint",
+      "rg6_finger_2_safety_shield_joint",
+      "rg6_finger_2_finger_tip_joint"
+    ],
+    "message_type": "std_msgs/msg/Float64MultiArray",
+    "moved_detected": true,
+    "open_command_result": {
+      "after_state": {
+        "rg6_finger_1_finger_tip_joint": 9.867811555170233e-05,
+        "rg6_finger_1_safety_shield_joint": -9.89305479984907e-16,
+        "rg6_finger_1_truss_arm_joint": -1.419261901470896e-13,
+        "rg6_finger_2_finger_tip_joint": -2.919938596468465e-15,
+        "rg6_finger_2_safety_shield_joint": 7.829640359649975e-10,
+        "rg6_finger_2_truss_arm_joint": -1.4010262828351157e-13,
+        "rg6_joint": 1.0476028139590199e-12,
+        "rg6_mirror_joint": -5.273051564618949e-13
+      },
+      "before_state": {
+        "rg6_finger_1_finger_tip_joint": 6.577619850699212e-13,
+        "rg6_finger_1_safety_shield_joint": -2.229736912142712e-13,
+        "rg6_finger_1_truss_arm_joint": -5.834915619792359e-13,
+        "rg6_finger_2_finger_tip_joint": -2.9199802298318895e-15,
+        "rg6_finger_2_safety_shield_joint": 7.470733767248346e-10,
+        "rg6_finger_2_truss_arm_joint": -1.4010251726120914e-13,
+        "rg6_joint": 1.047602651328694e-12,
+        "rg6_mirror_joint": -5.27305073195168e-13
+      },
+      "close_fraction": 0.0,
+      "command_topic": "/rg6_reference_controller/commands",
+      "command_value": 0.0,
+      "event": "gripper_open",
+      "joint_names": [
+        "rg6_joint",
+        "rg6_mirror_joint",
+        "rg6_finger_1_truss_arm_joint",
+        "rg6_finger_1_safety_shield_joint",
+        "rg6_finger_1_finger_tip_joint",
+        "rg6_finger_2_truss_arm_joint",
+        "rg6_finger_2_safety_shield_joint",
+        "rg6_finger_2_finger_tip_joint"
+      ],
+      "message_type": "std_msgs/msg/Float64MultiArray",
+      "moved_detected": false,
+      "phase_name": "PRE_SEQUENCE",
+      "success": true
+    },
+    "place_open_command_result": {
+      "after_state": {
+        "rg6_finger_1_finger_tip_joint": 0.42662324988387346,
+        "rg6_finger_1_safety_shield_joint": 0.4266232520435072,
+        "rg6_finger_1_truss_arm_joint": 0.4266232499524894,
+        "rg6_finger_2_finger_tip_joint": 0.42752889045452913,
+        "rg6_finger_2_safety_shield_joint": 0.4266232499403848,
+        "rg6_finger_2_truss_arm_joint": 0.431947822777888,
+        "rg6_joint": 0.42662325026184345,
+        "rg6_mirror_joint": 0.4266232502816567
+      },
+      "before_state": {
+        "rg6_finger_1_finger_tip_joint": 0.868223249912285,
+        "rg6_finger_1_safety_shield_joint": 0.8682232499122553,
+        "rg6_finger_1_truss_arm_joint": 0.8682232499123029,
+        "rg6_finger_2_finger_tip_joint": 0.8682232499122455,
+        "rg6_finger_2_safety_shield_joint": 0.8682232499122686,
+        "rg6_finger_2_truss_arm_joint": 0.8682232499123407,
+        "rg6_joint": 0.8682232499118447,
+        "rg6_mirror_joint": 0.8682232499126792
+      },
+      "close_fraction": 0.0,
+      "command_topic": "/rg6_reference_controller/commands",
+      "command_value": 0.0,
+      "event": "gripper_open",
+      "joint_names": [
+        "rg6_joint",
+        "rg6_mirror_joint",
+        "rg6_finger_1_truss_arm_joint",
+        "rg6_finger_1_safety_shield_joint",
+        "rg6_finger_1_finger_tip_joint",
+        "rg6_finger_2_truss_arm_joint",
+        "rg6_finger_2_safety_shield_joint",
+        "rg6_finger_2_finger_tip_joint"
+      ],
+      "message_type": "std_msgs/msg/Float64MultiArray",
+      "moved_detected": true,
+      "phase_name": "PLACE_LOWER",
+      "success": true
+    },
+    "success": true
+  },
+  "gripper_moved_detected": true,
+  "infrastructure_failure": false,
+  "infrastructure_failure_reason": null,
+  "infrastructure_traceback": null,
+  "initial_pose_query_success": true,
+  "mapped_close_fraction": 0.868223249912262,
+  "metrics": {
+    "average_force_during_contact": null,
+    "cumulative_force": null,
+    "force_available": false,
+    "joint_cost": 18.51707590888237,
+    "joint_cost_squared": 0.04721455719963042,
+    "makespan": 148.68554064800264,
+    "operational_latency_s": 1.4160482609877363,
+    "peak_force": null,
+    "phase_timings": [
+      {
+        "duration": 26.936553360981634,
+        "end_time": 140207.788363851,
+        "final_orientation_error": 0.00023529047160913657,
+        "final_position_error": 0.0001312928761064395,
+        "phase_name": "HOME_READY",
+        "selected_joints": [
+          -0.028187456349736323,
+          -0.46464893803101875,
+          0.5564730634020527,
+          1.9296821948602092,
+          0.23917425118546268,
+          1.6130731824569353,
+          0.4896338043953479
+        ],
+        "start_time": 140180.85181049,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.35,
+            "y": 0.3,
+            "z": 0.78
+          }
+        },
+        "trajectory_duration": 5.839980302
+      },
+      {
+        "duration": 19.806729317991994,
+        "end_time": 140227.595792929,
+        "final_orientation_error": 6.316897328744603e-06,
+        "final_position_error": 2.4749621483884927e-05,
+        "phase_name": "PICK_PREGRASP",
+        "selected_joints": [
+          -0.17572106847580124,
+          0.08522937886275411,
+          0.28049453691492254,
+          2.0188781789268453,
+          -0.02731345678046238,
+          1.0409633971894976,
+          0.11761795534050033
+        ],
+        "start_time": 140207.789063611,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.7048718162069966,
+            "y": 0.022706337877550137,
+            "z": 0.4683169857748058
+          }
+        },
+        "trajectory_duration": 2.966145553
+      },
+      {
+        "duration": 10.576733082009014,
+        "end_time": 140238.173280549,
+        "final_orientation_error": 0.012575814416149586,
+        "final_position_error": 0.004191117676747827,
+        "phase_name": "PICK_GRASP_DESCEND",
+        "selected_joints": [
+          -0.16262496719043054,
+          0.2029474528908214,
+          0.2783776160599732,
+          2.097529006056864,
+          -0.0737854112830016,
+          0.8500793044193025,
+          0.1590680015502473
+        ],
+        "start_time": 140227.596547467,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.7048718162069966,
+            "y": 0.022706337877550137,
+            "z": 0.3483169857748058
+          }
+        },
+        "trajectory_duration": 1.372402704
+      },
+      {
+        "duration": 10.748632689996157,
+        "end_time": 140249.934209036,
+        "final_orientation_error": 7.630151193324685e-06,
+        "final_position_error": 7.02352291601578e-05,
+        "phase_name": "PICK_LIFT",
+        "selected_joints": [
+          -0.19060728602336863,
+          0.06164560722459665,
+          0.2927367388691804,
+          1.994650634631098,
+          -0.020073673951744288,
+          1.0879955936802814,
+          0.11092860931737655
+        ],
+        "start_time": 140239.185576346,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.7048718162069966,
+            "y": 0.022706337877550137,
+            "z": 0.49831698577480577
+          }
+        },
+        "trajectory_duration": 1.5036055099999999
+      },
+      {
+        "duration": 30.639111558004515,
+        "end_time": 140280.57391119,
+        "final_orientation_error": 0.0,
+        "final_position_error": 1.373730393490638e-09,
+        "phase_name": "PLACE_HOVER",
+        "selected_joints": [
+          0.3862887525910055,
+          0.6223852886286295,
+          1.2546026430001704,
+          1.6713993176254858,
+          -0.6115334854827874,
+          1.305742425531968,
+          1.755940675642283
+        ],
+        "start_time": 140249.934799632,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.3,
+            "y": 0.78,
+            "z": 0.51
+          }
+        },
+        "trajectory_duration": 4.479817618
+      },
+      {
+        "duration": 8.16073375500855,
+        "end_time": 140288.735412126,
+        "final_orientation_error": 9.557582022116908e-06,
+        "final_position_error": 8.837152732222501e-05,
+        "phase_name": "PLACE_LOWER",
+        "selected_joints": [
+          0.4522539433102362,
+          0.7205691797094672,
+          1.1432227976543197,
+          1.7675071916839948,
+          -0.7207994402374198,
+          1.1426478743946722,
+          1.827663182943452
+        ],
+        "start_time": 140280.574678371,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.3,
+            "y": 0.78,
+            "z": 0.36
+          }
+        },
+        "trajectory_duration": 1.253372353
+      },
+      {
+        "duration": 7.462263817986241,
+        "end_time": 140297.200354834,
+        "final_orientation_error": 3.5434585341966886e-05,
+        "final_position_error": 0.0003181364352208951,
+        "phase_name": "PLACE_RETREAT",
+        "selected_joints": [
+          0.3880766697086547,
+          0.6192302129105578,
+          1.2501447176762648,
+          1.671399332296601,
+          -0.607787789285074,
+          1.3038402437446603,
+          1.7531178089497839
+        ],
+        "start_time": 140289.738091016,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.3,
+            "y": 0.78,
+            "z": 0.51
+          }
+        },
+        "trajectory_duration": 1.273351274
+      },
+      {
+        "duration": 31.311150049994467,
+        "end_time": 140328.512082878,
+        "final_orientation_error": 4.529354956422419e-05,
+        "final_position_error": 6.125621010079448e-05,
+        "phase_name": "HOME_FINAL",
+        "selected_joints": [
+          -0.8189937339643582,
+          0.7470006402655552,
+          2.37957656286239,
+          1.9296822154463866,
+          -0.49951351064656024,
+          1.7747198894343041,
+          1.601686215354053
+        ],
+        "start_time": 140297.200932828,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.35,
+            "y": 0.3,
+            "z": 0.78
+          }
+        },
+        "trajectory_duration": 4.399729359
+      }
+    ],
+    "sample_count": 3143,
+    "smoothness": {
+      "cumulative_joint_velocity_change": 175023.03782961832,
+      "jerk_proxy": 59121665.44238281,
+      "max_joint_delta": 0.009047779206063256,
+      "mean_joint_delta": 0.0008419148817351248
+    },
+    "source": "gazebo_real",
+    "success": true,
+    "task_completion_time": 148.68554064800264,
+    "tcp_path_length": null,
+    "tracking_error": {
+      "final_orientation_error_rad": 4.529354956422419e-05,
+      "final_position_error_m": 6.125621010079448e-05,
+      "max_orientation_error_rad": null,
+      "max_position_error_m": null,
+      "mean_orientation_error_rad": null,
+      "mean_position_error_m": null
+    }
+  },
+  "motion_bridge": {
+    "failure_reason": null,
+    "final_pickup_pose": {
+      "x": 0.7048718162069966,
+      "y": 0.022706337877550137,
+      "yaw_proxy": 1.0918623176630156,
+      "z": 0.3483169857748058
+    },
+    "grasp_action_applied": [
+      -0.004411428235471249,
+      -0.00753951258957386,
+      -0.002681104000657797,
+      0.06536999344825745,
+      0.868223249912262
+    ],
+    "gripper_command_result": {
+      "close_command_result": {
+        "after_state": {
+          "rg6_finger_1_finger_tip_joint": 0.20674173264813347,
+          "rg6_finger_1_safety_shield_joint": 0.2880268164595581,
+          "rg6_finger_1_truss_arm_joint": -3.4363786207548666e-09,
+          "rg6_finger_2_finger_tip_joint": 0.29207590375345427,
+          "rg6_finger_2_safety_shield_joint": 0.2866095996533105,
+          "rg6_finger_2_truss_arm_joint": 0.27634200171136775,
+          "rg6_joint": 0.25069942448983196,
+          "rg6_mirror_joint": 0.2708270721267886
+        },
+        "before_state": {
+          "rg6_finger_1_finger_tip_joint": 2.601560157892372e-11,
+          "rg6_finger_1_safety_shield_joint": 8.148267217206184e-14,
+          "rg6_finger_1_truss_arm_joint": -3.798343720887427e-09,
+          "rg6_finger_2_finger_tip_joint": 3.310778246608942e-12,
+          "rg6_finger_2_safety_shield_joint": -1.116236225955254e-12,
+          "rg6_finger_2_truss_arm_joint": -2.100262026794031e-12,
+          "rg6_joint": 4.992476069089934e-05,
+          "rg6_mirror_joint": -5.220227375368758e-14
+        },
+        "close_fraction": 0.868223249912262,
+        "command_topic": "/rg6_reference_controller/commands",
+        "command_value": 0.868223249912262,
+        "event": "gripper_close",
+        "joint_names": [
+          "rg6_joint",
+          "rg6_mirror_joint",
+          "rg6_finger_1_truss_arm_joint",
+          "rg6_finger_1_safety_shield_joint",
+          "rg6_finger_1_finger_tip_joint",
+          "rg6_finger_2_truss_arm_joint",
+          "rg6_finger_2_safety_shield_joint",
+          "rg6_finger_2_finger_tip_joint"
+        ],
+        "message_type": "std_msgs/msg/Float64MultiArray",
+        "moved_detected": true,
+        "phase_name": "PICK_GRASP_DESCEND",
+        "success": true
+      },
+      "close_fraction": 0.868223249912262,
+      "close_phase": "PICK_GRASP_DESCEND",
+      "command_topic": "/rg6_reference_controller/commands",
+      "joint_names": [
+        "rg6_joint",
+        "rg6_mirror_joint",
+        "rg6_finger_1_truss_arm_joint",
+        "rg6_finger_1_safety_shield_joint",
+        "rg6_finger_1_finger_tip_joint",
+        "rg6_finger_2_truss_arm_joint",
+        "rg6_finger_2_safety_shield_joint",
+        "rg6_finger_2_finger_tip_joint"
+      ],
+      "message_type": "std_msgs/msg/Float64MultiArray",
+      "moved_detected": true,
+      "open_command_result": {
+        "after_state": {
+          "rg6_finger_1_finger_tip_joint": 9.867811555170233e-05,
+          "rg6_finger_1_safety_shield_joint": -9.89305479984907e-16,
+          "rg6_finger_1_truss_arm_joint": -1.419261901470896e-13,
+          "rg6_finger_2_finger_tip_joint": -2.919938596468465e-15,
+          "rg6_finger_2_safety_shield_joint": 7.829640359649975e-10,
+          "rg6_finger_2_truss_arm_joint": -1.4010262828351157e-13,
+          "rg6_joint": 1.0476028139590199e-12,
+          "rg6_mirror_joint": -5.273051564618949e-13
+        },
+        "before_state": {
+          "rg6_finger_1_finger_tip_joint": 6.577619850699212e-13,
+          "rg6_finger_1_safety_shield_joint": -2.229736912142712e-13,
+          "rg6_finger_1_truss_arm_joint": -5.834915619792359e-13,
+          "rg6_finger_2_finger_tip_joint": -2.9199802298318895e-15,
+          "rg6_finger_2_safety_shield_joint": 7.470733767248346e-10,
+          "rg6_finger_2_truss_arm_joint": -1.4010251726120914e-13,
+          "rg6_joint": 1.047602651328694e-12,
+          "rg6_mirror_joint": -5.27305073195168e-13
+        },
+        "close_fraction": 0.0,
+        "command_topic": "/rg6_reference_controller/commands",
+        "command_value": 0.0,
+        "event": "gripper_open",
+        "joint_names": [
+          "rg6_joint",
+          "rg6_mirror_joint",
+          "rg6_finger_1_truss_arm_joint",
+          "rg6_finger_1_safety_shield_joint",
+          "rg6_finger_1_finger_tip_joint",
+          "rg6_finger_2_truss_arm_joint",
+          "rg6_finger_2_safety_shield_joint",
+          "rg6_finger_2_finger_tip_joint"
+        ],
+        "message_type": "std_msgs/msg/Float64MultiArray",
+        "moved_detected": false,
+        "phase_name": "PRE_SEQUENCE",
+        "success": true
+      },
+      "place_open_command_result": {
+        "after_state": {
+          "rg6_finger_1_finger_tip_joint": 0.42662324988387346,
+          "rg6_finger_1_safety_shield_joint": 0.4266232520435072,
+          "rg6_finger_1_truss_arm_joint": 0.4266232499524894,
+          "rg6_finger_2_finger_tip_joint": 0.42752889045452913,
+          "rg6_finger_2_safety_shield_joint": 0.4266232499403848,
+          "rg6_finger_2_truss_arm_joint": 0.431947822777888,
+          "rg6_joint": 0.42662325026184345,
+          "rg6_mirror_joint": 0.4266232502816567
+        },
+        "before_state": {
+          "rg6_finger_1_finger_tip_joint": 0.868223249912285,
+          "rg6_finger_1_safety_shield_joint": 0.8682232499122553,
+          "rg6_finger_1_truss_arm_joint": 0.8682232499123029,
+          "rg6_finger_2_finger_tip_joint": 0.8682232499122455,
+          "rg6_finger_2_safety_shield_joint": 0.8682232499122686,
+          "rg6_finger_2_truss_arm_joint": 0.8682232499123407,
+          "rg6_joint": 0.8682232499118447,
+          "rg6_mirror_joint": 0.8682232499126792
+        },
+        "close_fraction": 0.0,
+        "command_topic": "/rg6_reference_controller/commands",
+        "command_value": 0.0,
+        "event": "gripper_open",
+        "joint_names": [
+          "rg6_joint",
+          "rg6_mirror_joint",
+          "rg6_finger_1_truss_arm_joint",
+          "rg6_finger_1_safety_shield_joint",
+          "rg6_finger_1_finger_tip_joint",
+          "rg6_finger_2_truss_arm_joint",
+          "rg6_finger_2_safety_shield_joint",
+          "rg6_finger_2_finger_tip_joint"
+        ],
+        "message_type": "std_msgs/msg/Float64MultiArray",
+        "moved_detected": true,
+        "phase_name": "PLACE_LOWER",
+        "success": true
+      },
+      "success": true
+    },
+    "gripper_command_sent": 0.868223249912262,
+    "metrics": {
+      "average_force_during_contact": null,
+      "cumulative_force": null,
+      "force_available": false,
+      "joint_cost": 18.51707590888237,
+      "joint_cost_squared": 0.04721455719963042,
+      "makespan": 148.68554064800264,
+      "operational_latency_s": 1.4160482609877363,
+      "peak_force": null,
+      "phase_timings": [
+        {
+          "duration": 26.936553360981634,
+          "end_time": 140207.788363851,
+          "final_orientation_error": 0.00023529047160913657,
+          "final_position_error": 0.0001312928761064395,
+          "phase_name": "HOME_READY",
+          "selected_joints": [
+            -0.028187456349736323,
+            -0.46464893803101875,
+            0.5564730634020527,
+            1.9296821948602092,
+            0.23917425118546268,
+            1.6130731824569353,
+            0.4896338043953479
+          ],
+          "start_time": 140180.85181049,
+          "success": true,
+          "target_pose": {
+            "orientation": {
+              "w": 0.0,
+              "x": 1.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "position": {
+              "x": 0.35,
+              "y": 0.3,
+              "z": 0.78
+            }
+          },
+          "trajectory_duration": 5.839980302
+        },
+        {
+          "duration": 19.806729317991994,
+          "end_time": 140227.595792929,
+          "final_orientation_error": 6.316897328744603e-06,
+          "final_position_error": 2.4749621483884927e-05,
+          "phase_name": "PICK_PREGRASP",
+          "selected_joints": [
+            -0.17572106847580124,
+            0.08522937886275411,
+            0.28049453691492254,
+            2.0188781789268453,
+            -0.02731345678046238,
+            1.0409633971894976,
+            0.11761795534050033
+          ],
+          "start_time": 140207.789063611,
+          "success": true,
+          "target_pose": {
+            "orientation": {
+              "w": 0.0,
+              "x": 1.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "position": {
+              "x": 0.7048718162069966,
+              "y": 0.022706337877550137,
+              "z": 0.4683169857748058
+            }
+          },
+          "trajectory_duration": 2.966145553
+        },
+        {
+          "duration": 10.576733082009014,
+          "end_time": 140238.173280549,
+          "final_orientation_error": 0.012575814416149586,
+          "final_position_error": 0.004191117676747827,
+          "phase_name": "PICK_GRASP_DESCEND",
+          "selected_joints": [
+            -0.16262496719043054,
+            0.2029474528908214,
+            0.2783776160599732,
+            2.097529006056864,
+            -0.0737854112830016,
+            0.8500793044193025,
+            0.1590680015502473
+          ],
+          "start_time": 140227.596547467,
+          "success": true,
+          "target_pose": {
+            "orientation": {
+              "w": 0.0,
+              "x": 1.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "position": {
+              "x": 0.7048718162069966,
+              "y": 0.022706337877550137,
+              "z": 0.3483169857748058
+            }
+          },
+          "trajectory_duration": 1.372402704
+        },
+        {
+          "duration": 10.748632689996157,
+          "end_time": 140249.934209036,
+          "final_orientation_error": 7.630151193324685e-06,
+          "final_position_error": 7.02352291601578e-05,
+          "phase_name": "PICK_LIFT",
+          "selected_joints": [
+            -0.19060728602336863,
+            0.06164560722459665,
+            0.2927367388691804,
+            1.994650634631098,
+            -0.020073673951744288,
+            1.0879955936802814,
+            0.11092860931737655
+          ],
+          "start_time": 140239.185576346,
+          "success": true,
+          "target_pose": {
+            "orientation": {
+              "w": 0.0,
+              "x": 1.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "position": {
+              "x": 0.7048718162069966,
+              "y": 0.022706337877550137,
+              "z": 0.49831698577480577
+            }
+          },
+          "trajectory_duration": 1.5036055099999999
+        },
+        {
+          "duration": 30.639111558004515,
+          "end_time": 140280.57391119,
+          "final_orientation_error": 0.0,
+          "final_position_error": 1.373730393490638e-09,
+          "phase_name": "PLACE_HOVER",
+          "selected_joints": [
+            0.3862887525910055,
+            0.6223852886286295,
+            1.2546026430001704,
+            1.6713993176254858,
+            -0.6115334854827874,
+            1.305742425531968,
+            1.755940675642283
+          ],
+          "start_time": 140249.934799632,
+          "success": true,
+          "target_pose": {
+            "orientation": {
+              "w": 0.0,
+              "x": 1.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "position": {
+              "x": 0.3,
+              "y": 0.78,
+              "z": 0.51
+            }
+          },
+          "trajectory_duration": 4.479817618
+        },
+        {
+          "duration": 8.16073375500855,
+          "end_time": 140288.735412126,
+          "final_orientation_error": 9.557582022116908e-06,
+          "final_position_error": 8.837152732222501e-05,
+          "phase_name": "PLACE_LOWER",
+          "selected_joints": [
+            0.4522539433102362,
+            0.7205691797094672,
+            1.1432227976543197,
+            1.7675071916839948,
+            -0.7207994402374198,
+            1.1426478743946722,
+            1.827663182943452
+          ],
+          "start_time": 140280.574678371,
+          "success": true,
+          "target_pose": {
+            "orientation": {
+              "w": 0.0,
+              "x": 1.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "position": {
+              "x": 0.3,
+              "y": 0.78,
+              "z": 0.36
+            }
+          },
+          "trajectory_duration": 1.253372353
+        },
+        {
+          "duration": 7.462263817986241,
+          "end_time": 140297.200354834,
+          "final_orientation_error": 3.5434585341966886e-05,
+          "final_position_error": 0.0003181364352208951,
+          "phase_name": "PLACE_RETREAT",
+          "selected_joints": [
+            0.3880766697086547,
+            0.6192302129105578,
+            1.2501447176762648,
+            1.671399332296601,
+            -0.607787789285074,
+            1.3038402437446603,
+            1.7531178089497839
+          ],
+          "start_time": 140289.738091016,
+          "success": true,
+          "target_pose": {
+            "orientation": {
+              "w": 0.0,
+              "x": 1.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "position": {
+              "x": 0.3,
+              "y": 0.78,
+              "z": 0.51
+            }
+          },
+          "trajectory_duration": 1.273351274
+        },
+        {
+          "duration": 31.311150049994467,
+          "end_time": 140328.512082878,
+          "final_orientation_error": 4.529354956422419e-05,
+          "final_position_error": 6.125621010079448e-05,
+          "phase_name": "HOME_FINAL",
+          "selected_joints": [
+            -0.8189937339643582,
+            0.7470006402655552,
+            2.37957656286239,
+            1.9296822154463866,
+            -0.49951351064656024,
+            1.7747198894343041,
+            1.601686215354053
+          ],
+          "start_time": 140297.200932828,
+          "success": true,
+          "target_pose": {
+            "orientation": {
+              "w": 0.0,
+              "x": 1.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "position": {
+              "x": 0.35,
+              "y": 0.3,
+              "z": 0.78
+            }
+          },
+          "trajectory_duration": 4.399729359
+        }
+      ],
+      "sample_count": 3143,
+      "smoothness": {
+        "cumulative_joint_velocity_change": 175023.03782961832,
+        "jerk_proxy": 59121665.44238281,
+        "max_joint_delta": 0.009047779206063256,
+        "mean_joint_delta": 0.0008419148817351248
+      },
+      "source": "gazebo_real",
+      "success": true,
+      "task_completion_time": 148.68554064800264,
+      "tcp_path_length": null,
+      "tracking_error": {
+        "final_orientation_error_rad": 4.529354956422419e-05,
+        "final_position_error_m": 6.125621010079448e-05,
+        "max_orientation_error_rad": null,
+        "max_position_error_m": null,
+        "mean_orientation_error_rad": null,
+        "mean_position_error_m": null
+      }
+    },
+    "metrics_log_path": "/home/zaryab_khan/.ros/log/python3_508950_1781445075787.log",
+    "returncode": -11,
+    "stderr_tail": "96719043054, 0.2029474528908214, 0.2783776160599732, 2.097529006056864, -0.0737854112830016, 0.8500793044193025, 0.1590680015502473], \"start_time\": 140227.596547467, \"success\": true, \"target_pose\": {\"orientation\": {\"w\": 0.0, \"x\": 1.0, \"y\": 0.0, \"z\": 0.0}, \"position\": {\"x\": 0.7048718162069966, \"y\": 0.022706337877550137, \"z\": 0.3483169857748058}}, \"trajectory_duration\": 1.372402704}, {\"duration\": 10.748632689996157, \"end_time\": 140249.934209036, \"final_orientation_error\": 7.630151193324685e-06, \"final_position_error\": 7.02352291601578e-05, \"phase_name\": \"PICK_LIFT\", \"selected_joints\": [-0.19060728602336863, 0.06164560722459665, 0.2927367388691804, 1.994650634631098, -0.020073673951744288, 1.0879955936802814, 0.11092860931737655], \"start_time\": 140239.185576346, \"success\": true, \"target_pose\": {\"orientation\": {\"w\": 0.0, \"x\": 1.0, \"y\": 0.0, \"z\": 0.0}, \"position\": {\"x\": 0.7048718162069966, \"y\": 0.022706337877550137, \"z\": 0.49831698577480577}}, \"trajectory_duration\": 1.5036055099999999}, {\"duration\": 30.639111558004515, \"end_time\": 140280.57391119, \"final_orientation_error\": 0.0, \"final_position_error\": 1.373730393490638e-09, \"phase_name\": \"PLACE_HOVER\", \"selected_joints\": [0.3862887525910055, 0.6223852886286295, 1.2546026430001704, 1.6713993176254858, -0.6115334854827874, 1.305742425531968, 1.755940675642283], \"start_time\": 140249.934799632, \"success\": true, \"target_pose\": {\"orientation\": {\"w\": 0.0, \"x\": 1.0, \"y\": 0.0, \"z\": 0.0}, \"position\": {\"x\": 0.3, \"y\": 0.78, \"z\": 0.51}}, \"trajectory_duration\": 4.479817618}, {\"duration\": 8.16073375500855, \"end_time\": 140288.735412126, \"final_orientation_error\": 9.557582022116908e-06, \"final_position_error\": 8.837152732222501e-05, \"phase_name\": \"PLACE_LOWER\", \"selected_joints\": [0.4522539433102362, 0.7205691797094672, 1.1432227976543197, 1.7675071916839948, -0.7207994402374198, 1.1426478743946722, 1.827663182943452], \"start_time\": 140280.574678371, \"success\": true, \"target_pose\": {\"orientation\": {\"w\": 0.0, \"x\": 1.0, \"y\": 0.0, \"z\": 0.0}, \"position\": {\"x\": 0.3, \"y\": 0.78, \"z\": 0.36}}, \"trajectory_duration\": 1.253372353}, {\"duration\": 7.462263817986241, \"end_time\": 140297.200354834, \"final_orientation_error\": 3.5434585341966886e-05, \"final_position_error\": 0.0003181364352208951, \"phase_name\": \"PLACE_RETREAT\", \"selected_joints\": [0.3880766697086547, 0.6192302129105578, 1.2501447176762648, 1.671399332296601, -0.607787789285074, 1.3038402437446603, 1.7531178089497839], \"start_time\": 140289.738091016, \"success\": true, \"target_pose\": {\"orientation\": {\"w\": 0.0, \"x\": 1.0, \"y\": 0.0, \"z\": 0.0}, \"position\": {\"x\": 0.3, \"y\": 0.78, \"z\": 0.51}}, \"trajectory_duration\": 1.273351274}, {\"duration\": 31.311150049994467, \"end_time\": 140328.512082878, \"final_orientation_error\": 4.529354956422419e-05, \"final_position_error\": 6.125621010079448e-05, \"phase_name\": \"HOME_FINAL\", \"selected_joints\": [-0.8189937339643582, 0.7470006402655552, 2.37957656286239, 1.9296822154463866, -0.49951351064656024, 1.7747198894343041, 1.601686215354053], \"start_time\": 140297.200932828, \"success\": true, \"target_pose\": {\"orientation\": {\"w\": 0.0, \"x\": 1.0, \"y\": 0.0, \"z\": 0.0}, \"position\": {\"x\": 0.35, \"y\": 0.3, \"z\": 0.78}}, \"trajectory_duration\": 4.399729359}], \"sample_count\": 3143, \"smoothness\": {\"cumulative_joint_velocity_change\": 175023.03782961832, \"jerk_proxy\": 59121665.44238281, \"max_joint_delta\": 0.009047779206063256, \"mean_joint_delta\": 0.0008419148817351248}, \"source\": \"gazebo_real\", \"success\": true, \"task_completion_time\": 148.68554064800264, \"tcp_path_length\": null, \"tracking_error\": {\"final_orientation_error_rad\": 4.529354956422419e-05, \"final_position_error_m\": 6.125621010079448e-05, \"max_orientation_error_rad\": null, \"max_position_error_m\": null, \"mean_orientation_error_rad\": null, \"mean_position_error_m\": null}}, \"target_frame\": \"world\", \"tcp_link\": \"rg6_grasp_frame\", \"timestamp\": 140328.559090961}\n[INFO] [1781445225.670390932] [moveit_1539255644.moveit.ros.moveit_cpp]: Deleting MoveItCpp\ntimeout: the monitored command dumped core\n",
+    "stdout_tail": "",
+    "success": true
+  },
+  "ordering_action": 1,
+  "ordering_action_mask": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0
+  ],
+  "ordering_algorithm": "custom_reinforce_v2",
+  "ordering_checkpoint_loaded": true,
+  "ordering_checkpoint_prefix": "gazebo_ordering_v2",
+  "ordering_entropy": 1.378756046295166,
+  "ordering_initialization": "resumed",
+  "ordering_logits": [
+    -0.09317045658826828,
+    0.09888838231563568,
+    0.18580469489097595,
+    -0.09556233137845993,
+    0.1351625919342041
+  ],
+  "ordering_observation": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5907505750656128,
+    -0.056054748594760895,
+    0.3468618094921112,
+    0.6102003455162048,
+    0.800000011920929,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.25,
+    0.7002135515213013,
+    0.03009588085114956,
+    0.3509981036186218,
+    0.6160684823989868,
+    0.550000011920929,
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.5,
+    0.7042840123176575,
+    -0.07035747915506363,
+    0.3720000088214874,
+    0.6550922393798828,
+    0.6000000238418579,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.75,
+    0.5720735788345337,
+    0.059818580746650696,
+    0.3720000088214874,
+    0.5229414701461792,
+    0.6499999761581421,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.25,
+    0.0
+  ],
+  "ordering_policy": "ordering_rl_online",
+  "ordering_probabilities": [
+    0.2206956297159195,
+    0.26742610335350037,
+    0.291709840297699,
+    0.2201683670282364,
+    0.0
+  ],
+  "ordering_reward_breakdown": {
+    "correct_selection": true,
+    "difficulty_bonus": 1.7999999999999998,
+    "joint_cost_penalty": -1.3887806931661775,
+    "makespan_penalty": -1.2390461720666888,
+    "motion_reward": 20.0,
+    "path_length_penalty": 0.0,
+    "requested_tool_class": "screwdriver",
+    "retry_penalty": -0.0,
+    "risk_bonus": 3.9000000000000004,
+    "selected_tool_class": "screwdriver",
+    "selection_reward": 80.0,
+    "total": 103.07217313476713
+  },
+  "ordering_training_episode_count": 134,
+  "ordering_update": {
+    "advantage": 1.9823919878454552,
+    "algorithm": "custom_reinforce_v2",
+    "baseline": -50.8198116979761,
+    "entropy": 1.378756046295166,
+    "grad_norm": 3.168322801589966,
+    "loss": 2.5870254039764404
+  },
+  "policy_update_performed": true,
+  "pose_query_attempts": 1,
+  "queried_tool_poses": [
+    {
+      "available": true,
+      "class": "hammer",
+      "difficulty": 0.8,
+      "name": "tool_hammer_0",
+      "orientation": [
+        -0.00522776777501327,
+        -0.006345418234387993,
+        0.5621080758023594,
+        0.8270229242465351
+      ],
+      "position": [
+        0.5907505517840115,
+        -0.0560547478899257,
+        0.34686180455982196
+      ],
+      "real_pose_available": true,
+      "risk": 0.5
+    },
+    {
+      "available": true,
+      "class": "screwdriver",
+      "difficulty": 0.55,
+      "name": "tool_screwdriver_1",
+      "orientation": [
+        1.8432940428360793e-06,
+        1.1257998824822081e-06,
+        0.49100773995784036,
+        0.8711552096479872
+      ],
+      "position": [
+        0.7002135326829385,
+        0.030095880743962408,
+        0.3509980897754636
+      ],
+      "real_pose_available": true,
+      "risk": 0.35
+    },
+    {
+      "available": true,
+      "class": "wrench",
+      "difficulty": 0.6,
+      "name": "tool_wrench_2",
+      "orientation": [
+        0.0,
+        0.0,
+        0.8380773800214933,
+        0.5455513771372128
+      ],
+      "position": [
+        0.7042840105450071,
+        -0.07035748113239901,
+        0.372
+      ],
+      "real_pose_available": true,
+      "risk": 0.3
+    },
+    {
+      "available": true,
+      "class": "plier",
+      "difficulty": 0.65,
+      "name": "tool_plier_3",
+      "orientation": [
+        0.0,
+        0.0,
+        0.9828161279350174,
+        0.18458726573309317
+      ],
+      "position": [
+        0.5720736054703658,
+        0.05981858123319339,
+        0.372
+      ],
+      "real_pose_available": true,
+      "risk": 0.4
+    }
+  ],
+  "raw_grasp_action": [
+    -0.22425667941570282,
+    -0.39652958512306213,
+    -0.2748267650604248,
+    0.18898972868919373,
+    0.7728703618049622
+  ],
+  "reach_success": true,
+  "requested_tool_class": "screwdriver",
+  "requested_tool_index": 1,
+  "requested_tools": [
+    "tool_screwdriver_1"
+  ],
+  "retrieval_success": null,
+  "retrieval_success_available": false,
+  "reward_grasp": 44.235519261246104,
+  "reward_ordering": 103.07217313476713,
+  "run_episode_index": 31,
+  "selected_tool_class": "screwdriver",
+  "selected_tool_index": 1,
+  "selected_tool_name": "tool_screwdriver_1",
+  "selected_tool_pose": {
+    "available": true,
+    "class": "screwdriver",
+    "difficulty": 0.55,
+    "name": "tool_screwdriver_1",
+    "orientation": [
+      1.8432940428360793e-06,
+      1.1257998824822081e-06,
+      0.49100773995784036,
+      0.8711552096479872
+    ],
+    "position": [
+      0.7002135326829385,
+      0.030095880743962408,
+      0.3509980897754636
+    ],
+    "real_pose_available": true,
+    "risk": 0.35
+  },
+  "spawned_tools": [
+    {
+      "returncode": 0,
+      "stderr": "[INFO] [1781445031.702340616] [ros_gz_sim]: Requesting list of world names.\n[INFO] [1781445031.906761439] [ros_gz_sim]: Entity creation successful.\n",
+      "stdout": "",
+      "success": true,
+      "tool": {
+        "difficulty": 0.8,
+        "name": "tool_hammer_0",
+        "risk": 0.5,
+        "sdf_path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/models/hammer/hammer.sdf",
+        "tool_class": "hammer",
+        "x": 0.5905979741280634,
+        "y": -0.055323552118504496,
+        "yaw": 1.2049343370711556,
+        "z": 0.372
+      }
+    },
+    {
+      "returncode": 0,
+      "stderr": "[INFO] [1781445034.658951873] [ros_gz_sim]: Requesting list of world names.\n[INFO] [1781445034.863139023] [ros_gz_sim]: Entity creation successful.\n",
+      "stdout": "",
+      "success": true,
+      "tool": {
+        "difficulty": 0.55,
+        "name": "tool_screwdriver_1",
+        "risk": 0.35,
+        "sdf_path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/models/screwdriver/screwdriver.sdf",
+        "tool_class": "screwdriver",
+        "x": 0.7002135294481124,
+        "y": 0.03009588255025486,
+        "yaw": 1.026492324214808,
+        "z": 0.372
+      }
+    },
+    {
+      "returncode": 0,
+      "stderr": "[INFO] [1781445036.757108437] [ros_gz_sim]: Requesting list of world names.\n[INFO] [1781445036.962010135] [ros_gz_sim]: Entity creation successful.\n",
+      "stdout": "",
+      "success": true,
+      "tool": {
+        "difficulty": 0.6,
+        "name": "tool_wrench_2",
+        "risk": 0.3,
+        "sdf_path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/models/wrench/wrench.sdf",
+        "tool_class": "wrench",
+        "x": 0.7042840105450071,
+        "y": -0.07035748113239901,
+        "yaw": 1.987498891275469,
+        "z": 0.372
+      }
+    },
+    {
+      "returncode": 0,
+      "stderr": "[INFO] [1781445040.001766645] [ros_gz_sim]: Requesting list of world names.\n[INFO] [1781445040.206003986] [ros_gz_sim]: Entity creation successful.\n",
+      "stdout": "",
+      "success": true,
+      "tool": {
+        "difficulty": 0.65,
+        "name": "tool_plier_3",
+        "risk": 0.4,
+        "sdf_path": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/models/plier/plier.sdf",
+        "tool_class": "plier",
+        "x": 0.5720736054703658,
+        "y": 0.05981858123319339,
+        "yaw": 2.7702888633680995,
+        "z": 0.372
+      }
+    }
+  ]
+}

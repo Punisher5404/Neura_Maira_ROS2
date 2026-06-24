@@ -1,0 +1,70 @@
+Tool-Table Contact Fix Report
+Date: 2026-03-13
+
+Files inspected
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.grasp_backup_test.sdf
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.tools_backup_test.sdf
+- /home/zaryab_khan/maira_ws/src/maira7m_custom/launch/maira_rg6_reference_project.grasp_backup_test.launch.py
+- /home/zaryab_khan/maira_ws/src/maira7m_custom/launch/maira_rg6_reference_project.tools_backup_test.launch.py
+- /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project_grasp_backup_test.sh
+- /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project_tools_backup_test.sh
+- /home/zaryab_khan/maira_ws/models/screwdriver/model.sdf
+- /home/zaryab_khan/maira_ws/models/spanner/model.sdf
+- /home/zaryab_khan/maira_ws/models/saw/model.sdf
+- /home/zaryab_khan/maira_ws/models/hammer/model.sdf
+- /home/zaryab_khan/maira_ws/models/screwdriver_grasp/model.sdf
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/before_grasp_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/postfix_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/postfix_maira.png
+
+Files modified
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.grasp_backup_test.sdf
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.tools_backup_test.sdf
+- /home/zaryab_khan/maira_ws/scripts/capture_scene_evidence.py
+
+Protected original files
+- Untouched: /home/zaryab_khan/maira_ws/src/maira7m_custom/urdf/maira7m_rg6_reference.urdf.xacro
+- Untouched: /home/zaryab_khan/maira_ws/src/maira7m_custom/launch/maira_rg6_reference_project.launch.py
+- Untouched: /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.sdf
+- Untouched: /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project.sh
+
+Diagnosis
+- The table is a box of size 0.9 x 0.7 x 0.75 at pose z=0.375, so the top surface is z=0.750.
+- Several tool models use negative local z offsets for both collision and visual geometry:
+  - spanner: collision pose z=-0.01616, half-height=0.016
+  - saw: collision pose z=-0.013, half-height=0.013
+  - hammer: collision pose z=-0.020, half-height=0.020
+  - screwdriver (tools scene): collision pose z=-0.020675304, half-height=0.019674725
+- Their backup-world spawn z values were authored as if the model origin were already at the tool bottom, which placed the collision bottoms below the tabletop at spawn and caused visible sinking/intersection in the saved overview imagery.
+
+Exact correction applied
+- Grasp backup world:
+  - spanner z: 0.766 -> 0.78416
+  - saw z: 0.763 -> 0.778
+  - hammer z: 0.770 -> 0.792
+- Tools backup world:
+  - screwdriver z: 0.770 -> 0.792350029
+  - spanner z: 0.766 -> 0.78416
+  - saw z: 0.763 -> 0.778
+  - hammer z: 0.770 -> 0.792
+- The grasp-scene screwdriver_grasp spawn z was already consistent with its centered collision box and was left unchanged at z=0.770.
+
+Verification
+- Relaunched with /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project_grasp_backup_test.sh after clearing stale project processes.
+- Robot loaded, ros_gz_bridge loaded, and arm/gripper controllers activated.
+- Overview and MAiRA camera topics published and new images were saved.
+- Gazebo live pose checks after settling matched tabletop contact when the full oriented collision box was evaluated against the table top z=0.750:
+  - screwdriver_grasp collision bottom z=0.749999
+  - spanner collision bottom z=0.750000
+  - saw collision bottom z=0.750000
+  - hammer collision bottom z=0.750000
+- This indicates the tools are resting on the table surface rather than remaining embedded. Some tools rotate during settling, so verification must use the full oriented collision box, not only model_z minus half-height.
+
+Evidence files
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/postfix_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/postfix_overview_close.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/postfix_maira.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/contact_fix_report.txt
+
+Readiness
+- The backup/grasp scene is now physically more trustworthy for renewed path-planning and grasp validation.

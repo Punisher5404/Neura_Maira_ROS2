@@ -1,0 +1,60 @@
+{
+  "action_bound_violations": 0,
+  "average_close_fraction": 0.8720000000000001,
+  "average_execution_time_s": 15.3639618375,
+  "average_grasp_reward": -11.733202890552619,
+  "average_ordering_reward": 76.75090408519893,
+  "average_planning_time_s": 78.10851161179991,
+  "average_total_reward": 65.0177011946463,
+  "average_total_scene_time_s": 148.43834811569997,
+  "controller_label": "greedy",
+  "execution_success_count": 4,
+  "execution_success_rate": 0.4,
+  "grasp_controller": "greedy",
+  "infrastructure_failure_count": 0,
+  "infrastructure_failure_rate": 0.0,
+  "median_total_scene_time_s": 161.8193973049997,
+  "ordering_accuracy": 1.0,
+  "ordering_accuracy_count": 10,
+  "ordering_controller": "greedy",
+  "orphan_process_snapshot_after_run": "32011       24:48 .venv/bin/python -m maira_tool_handover.rl.run_gazebo_controller_comparison --episodes 10 --ordering-controller greedy --grasp-controller greedy --ordering-checkpoint-prefix gazebo_ordering_v2 --grasp-checkpoint-prefix gazebo_grasp_sac --evaluation-seeds 701,702,703,704,705,706,707,708,709,710 --comparison-dir /home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/logs/controller_comparison/comparison_20260615_real_gazebo_eval --reset-mode relaunch --training-motion-mode full --headless --num-tools 4 --tool-classes hammer,screwdriver,wrench,plier --timeout-sec 300\n  44564       02:41 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch /home/zaryab_khan/maira_ws/src/maira_tool_handover/launch/rl_gazebo_epoch_demo.launch.py\n  44617       02:40 gz sim -r -s /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.sdf",
+  "per_requested_class": {
+    "hammer": {
+      "average_grasp_reward": 2.4395060936988475,
+      "average_planning_time_s": 40.80386307424984,
+      "execution_success_count": 2,
+      "execution_success_rate": 0.5,
+      "failure_reasons": [
+        "execution_failed"
+      ],
+      "ordering_accuracy": 1.0,
+      "ordering_accuracy_count": 4,
+      "scene_count": 4
+    },
+    "plier": {
+      "average_grasp_reward": -54.345487564710936,
+      "average_planning_time_s": 157.8148936979989,
+      "execution_success_count": 0,
+      "execution_success_rate": 0.0,
+      "failure_reasons": [
+        "execution_failed"
+      ],
+      "ordering_accuracy": 1.0,
+      "ordering_accuracy_count": 1,
+      "scene_count": 1
+    },
+    "wrench": {
+      "average_grasp_reward": -14.54891314312213,
+      "average_planning_time_s": 92.01095402460018,
+      "execution_success_count": 2,
+      "execution_success_rate": 0.4,
+      "failure_reasons": [
+        "execution_failed"
+      ],
+      "ordering_accuracy": 1.0,
+      "ordering_accuracy_count": 5,
+      "scene_count": 5
+    }
+  },
+  "scene_count": 10
+}

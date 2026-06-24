@@ -1,0 +1,110 @@
+Live Object-Pose Grasp Attempt Report
+Date: 2026-03-13
+
+Commands / run path used
+- Launch: bash -lc 'source /opt/ros/jazzy/setup.bash && source /home/zaryab_khan/maira_ws/install/setup.bash && /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project_path_backup_test.sh'
+- Controller check: bash -lc 'source /opt/ros/jazzy/setup.bash && source /home/zaryab_khan/maira_ws/install/setup.bash && ros2 control list_controllers'
+- Entity check: bash -lc 'gz topic -e -n 1 -t /world/empty/pose/info | rg "name: \"(screwdriver_grasp|spanner|saw|hammer|maira7m_rg6_reference)\""'
+- Grasp attempt: bash -lc 'source /opt/ros/jazzy/setup.bash && source /home/zaryab_khan/maira_ws/install/setup.bash && python3 /home/zaryab_khan/maira_ws/scripts/grasp_live_object_pose_backup_test.py'
+
+Files inspected
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.path_backup_test.sdf
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.grasp_backup_test.sdf
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.tools_backup_test.sdf
+- /home/zaryab_khan/maira_ws/models/saw/model.sdf
+- /home/zaryab_khan/maira_ws/models/screwdriver_grasp/model.sdf
+- /home/zaryab_khan/maira_ws/models/hammer/model.sdf
+- /home/zaryab_khan/maira_ws/scripts/path_planning_core.py
+- /home/zaryab_khan/maira_ws/scripts/path_planner_backup_test.py
+- /home/zaryab_khan/maira_ws/scripts/grasp_live_object_pose_backup_test.py
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/grasp_attempt_summary.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/grasp_attempt_report.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_01_nominal.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_02_lower_descend.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_live_check.json
+
+Files modified
+- /home/zaryab_khan/maira_ws/models/saw/model.sdf
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.path_backup_test.sdf
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.grasp_backup_test.sdf
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.tools_backup_test.sdf
+- /home/zaryab_khan/maira_ws/scripts/grasp_live_object_pose_backup_test.py
+- /home/zaryab_khan/maira_ws/scripts/path_planner_backup_test.py
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_live_check.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_before_overview.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_after_overview.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_validation_note.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_01_nominal.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_02_lower_descend.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/grasp_attempt_summary.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/grasp_attempt_summary.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/grasp_attempt_report.txt
+- updated grasp-attempt PNG evidence under /home/zaryab_khan/maira_ws/generated/path_backup_test/
+
+Protected original files
+- Untouched: /home/zaryab_khan/maira_ws/src/maira7m_custom/urdf/maira7m_rg6_reference.urdf.xacro
+- Untouched: /home/zaryab_khan/maira_ws/src/maira7m_custom/launch/maira_rg6_reference_project.launch.py
+- Untouched: /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.sdf
+- Untouched: /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project.sh
+
+Saw contact result
+- Fresh live check says the saw issue is improved.
+- It did not visibly sink into the table in the new overview captures.
+- The live settle drift was small: [-0.001979, 0.003087, 0.001683].
+- Verdict: saw sinking/embedding looks fixed enough for the backup/test branch in this run.
+
+Chosen tool and pose source
+- Tool selected: screwdriver_grasp
+- Pose source used: /world/empty/pose/info
+- Confirmed live entities included screwdriver_grasp, spanner, saw, hammer
+
+Generated target poses
+- Attempt 1 pregrasp: [0.579007290057292, 0.12018446694518885, 0.8649998318050568]
+- Attempt 1 descend: [0.579007290057292, 0.12018446694518885, 0.77]
+- Attempt 1 retreat: [0.579007290057292, 0.12018446694518885, 0.9249998318050568]
+- Attempt 2 pregrasp: [0.579007290057292, 0.12018446694518885, 0.8649998318050568]
+- Attempt 2 descend: [0.579007290057292, 0.12018446694518885, 0.765]
+- Attempt 2 retreat: [0.579007290057292, 0.12018446694518885, 0.9449998318050568]
+
+Grasp confirmation result
+- Live grasp was not confirmed.
+- Both attempts failed before any meaningful pickup could occur.
+- Tool z stayed unchanged in both attempts:
+  - Attempt 1: 0.7649998318050568 -> 0.7649998318050568
+  - Attempt 2: 0.7649998318050568 -> 0.7649998318050568
+- Tool-to-gripper distance remained large after failure:
+  - Attempt 1: 0.4520429579554787
+  - Attempt 2: 0.4535739619471199
+
+Primary blocker
+- The single most important blocker is still execution mismatch.
+- The stricter validation now makes that explicit: both attempts failed at pregrasp achieved-state validation, with stage_failure values:
+  - Attempt 1: pregrasp_did_not_reach_target_state_joint_reached=False_achieved_pose_error=0.44083336620067565
+  - Attempt 2: pregrasp_did_not_reach_target_state_joint_reached=False_achieved_pose_error=0.44243349773795027
+- Example achieved-state mismatch: attempt 1 pregrasp target position [0.579007, 0.120184, 0.865] but achieved grasp pose [0.334939, 0.487288, 0.865044] and achieved_pose_error 0.44083336620067565.
+- That means the arm never physically reached the intended object-relative pregrasp pose, so grasp/contact geometry is still secondary to controller or execution fidelity right now.
+
+Evidence
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_live_check.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_validation_note.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_before_overview.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/saw_contact_after_overview.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/grasp_attempt_summary.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/grasp_attempt_summary.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/grasp_attempt_report.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_01_nominal.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_02_lower_descend.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/grasp_scene_initial_overview.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/grasp_scene_initial_maira.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_01_nominal_before_overview.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_01_nominal_pregrasp_overview.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_01_nominal_before_maira.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_01_nominal_pregrasp_maira.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_02_lower_descend_before_overview.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_02_lower_descend_pregrasp_overview.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_02_lower_descend_before_maira.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/attempt_02_lower_descend_pregrasp_maira.png
+
+Next best step
+- Instrument the arm execution path itself: compare requested joint vector, reported controller state, and live /joint_states through the full action timeline for one pregrasp move.
+- Until that mismatch is resolved, further grasp-offset tuning will not be trustworthy.

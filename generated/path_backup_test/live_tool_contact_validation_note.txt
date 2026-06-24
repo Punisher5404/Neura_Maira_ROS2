@@ -1,0 +1,22 @@
+Live Tool Contact Validation Note
+Date: 2026-03-13
+World: /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.path_backup_test.sdf
+
+Method
+- Reviewed live overview imagery from the running Gazebo world.
+- Queried live Gazebo poses from /world/empty/pose/info.
+- Combined those poses with each model's collision box pose and size to compute the collision bottom height relative to the table top at z=0.75.
+
+Result
+- screwdriver_grasp collision bottom: 0.7499999866
+- spanner collision bottom: 0.7499999871
+- saw collision bottom: 0.7499999902
+- hammer collision bottom: 0.7499999902
+
+Assessment
+- All four tools are resting at the table top within floating-point noise.
+- I did not find evidence of ongoing physical sinking below the table in the live world.
+- Some views can still look visually suspicious because the meshes are thin and the top-down camera simplifies depth cues, but the live collision/pose check indicates correct contact rather than penetration.
+
+Conclusion
+- Current live branch status: tools are not materially sinking into the table.

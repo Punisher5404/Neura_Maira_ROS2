@@ -1,0 +1,78 @@
+Path Planner Backup Test Live Report
+Date: 2026-03-13
+
+Files inspected
+- /home/zaryab_khan/maira_ws/src/maira7m_custom/launch/maira_rg6_reference_project.path_backup_test.launch.py
+- /home/zaryab_khan/maira_ws/src/maira7m_custom/urdf/maira7m_rg6_reference.camera_backup_test.urdf.xacro
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.path_backup_test.sdf
+- /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project_path_backup_test.sh
+- /home/zaryab_khan/maira_ws/scripts/path_planner_backup_test.py
+- /home/zaryab_khan/maira_ws/scripts/path_planning_core.py
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/path_planner_summary.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/path_planner_summary.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/path_planner_report.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/camera_canonical_report.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/camera_canonical_check.json
+- /home/zaryab_khan/maira_ws/models/screwdriver/model.sdf
+- /home/zaryab_khan/maira_ws/models/spanner/model.sdf
+- /home/zaryab_khan/maira_ws/models/saw/model.sdf
+- /home/zaryab_khan/maira_ws/models/hammer/model.sdf
+- /home/zaryab_khan/maira_ws/models/screwdriver_grasp/model.sdf
+
+Files modified
+- /home/zaryab_khan/maira_ws/scripts/path_planner_backup_test.py
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/path_planner_summary.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/path_planner_summary.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/path_planner_report.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/target_01_center_safe.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/target_02_left_safe.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/target_03_right_edge.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/target_04_far_boundary.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/target_05_too_far.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/live_camera_validation_note.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/live_tool_contact_validation_note.txt
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/live_tool_contact_check.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/live_camera_check_maira.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/live_camera_check_overview.png
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/live_camera_check_maira_camera_info.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/live_camera_check_overview_camera_info.json
+- /home/zaryab_khan/maira_ws/generated/path_backup_test/live_camera_tf_edges.json
+- updated per-target PNG evidence under /home/zaryab_khan/maira_ws/generated/path_backup_test/
+
+Protected original files
+- Untouched: /home/zaryab_khan/maira_ws/src/maira7m_custom/urdf/maira7m_rg6_reference.urdf.xacro
+- Untouched: /home/zaryab_khan/maira_ws/src/maira7m_custom/launch/maira_rg6_reference_project.launch.py
+- Untouched: /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.sdf
+- Untouched: /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project.sh
+
+Live launch result
+- The path backup branch launched successfully in Gazebo Harmonic.
+- Active controllers verified live:
+  - joint_state_broadcaster
+  - arm_controller
+  - rg6_reference_controller
+- MAiRA and overview camera topics published successfully.
+
+Canonical camera result
+- The canonical maira7M_link7 camera mount was present live and its TF chain was valid.
+- The camera stream worked but framing quality was limited; it was often heavily self-occluded and table coverage was edge-biased.
+- The canonical camera was not moved.
+
+Tool contact result
+- The tools are not materially sinking into the table in the live world.
+- Live collision-bottom calculations place all checked tools at table height within floating-point noise.
+
+Target execution result
+- center_safe: executed successfully, descend pose error 0.000024 m
+- left_safe: executed successfully, descend pose error 0.000031 m
+- right_edge: executed successfully, descend pose error 0.000030 m
+- far_boundary: action sequence completed but execution did not achieve the planned descend pose; measured descend pose error 0.300795 m
+- too_far: remained unreachable and was honestly rejected without execution
+
+Interpretation
+- right_edge is now fully validated live.
+- far_boundary should no longer be treated as merely classified-only; it was executed live, but the result was a boundary-case failure in physical achievement despite nominal action success.
+
+Next best step toward real grasping
+- Keep the current branch basis, but demote far_boundary from trusted reachable to boundary-unstable until execution-level validation includes tighter joint convergence checks or replanning after the approach stage.
+- Then build object-relative pregrasp/grasp targets on top of the already successful center_safe, left_safe, and right_edge motion envelope.

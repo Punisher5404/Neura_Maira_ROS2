@@ -1,0 +1,72 @@
+Tools Backup Test Verification Summary
+Date: 2026-03-12
+
+Files inspected:
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.tools_backup_test.sdf
+- /home/zaryab_khan/maira_ws/src/maira7m_custom/launch/maira_rg6_reference_project.tools_backup_test.launch.py
+- /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project_tools_backup_test.sh
+- /home/zaryab_khan/maira_ws/models/screwdriver/model.sdf
+- /home/zaryab_khan/maira_ws/models/screwdriver/model.config
+- /home/zaryab_khan/maira_ws/models/spanner/model.sdf
+- /home/zaryab_khan/maira_ws/models/spanner/model.config
+- /home/zaryab_khan/maira_ws/models/saw/model.sdf
+- /home/zaryab_khan/maira_ws/models/saw/model.config
+- /home/zaryab_khan/maira_ws/models/hammer/model.sdf
+- /home/zaryab_khan/maira_ws/models/hammer/model.config
+
+Files modified:
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.tools_backup_test.sdf
+  Change: separated tool spawn poses to improve post-settle visibility in the backup scene.
+
+Original non-backup files touched:
+- None
+
+Source STL paths confirmed readable:
+- /mnt/c/Users/Lenovo/Downloads/MAiRA/MAiRA/Tools STLs/Screwdriver.STL
+- /mnt/c/Users/Lenovo/Downloads/MAiRA/MAiRA/Tools STLs/Double Open End Spanner.STEP.STL
+- /mnt/c/Users/Lenovo/Downloads/MAiRA/MAiRA/Tools STLs/wood saw.STL
+- /mnt/c/Users/Lenovo/Downloads/MAiRA/MAiRA/Tools STLs/hammer.STL
+
+Configured tool poses in backup world:
+- screwdriver: 0.54 0.18 0.770 0 0 0.35
+- spanner: 0.92 0.20 0.766 0 0 0.20
+- saw: 0.62 -0.06 0.763 0 0 -0.55
+- hammer: 0.92 -0.20 0.770 0 0 1.15
+
+Observed settled Gazebo poses:
+- screwdriver: x=0.5719914608 y=0.1917241369 z=0.7489850768
+- spanner: x=0.9463248093 y=0.2063241623 z=0.7493621811
+- saw: x=0.6338785921 y=-0.0695229325 z=0.7499860365
+- hammer: x=0.9134183943 y=-0.1700990024 z=0.7499999902
+
+Verified ROS topics:
+- /maira7M_camera/image_raw
+- /maira7M_camera/camera_info
+- /overview_camera/image_raw
+- /overview_camera/camera_info
+- /arm_controller/joint_trajectory
+- /rg6_reference_controller/commands
+- /joint_states
+- /tf
+- /tf_static
+- /clock
+
+Verified active controllers:
+- joint_state_broadcaster
+- arm_controller
+- rg6_reference_controller
+
+Saved evidence files:
+- /home/zaryab_khan/maira_ws/generated/tools_backup_test/overview_camera_final.png
+- /home/zaryab_khan/maira_ws/generated/tools_backup_test/maira_camera_final.png
+- /home/zaryab_khan/maira_ws/generated/tools_backup_test/overview_camera_info_final.txt
+- /home/zaryab_khan/maira_ws/generated/tools_backup_test/maira_camera_info_final.txt
+- /home/zaryab_khan/maira_ws/generated/tools_backup_test/overview_camera.png
+- /home/zaryab_khan/maira_ws/generated/tools_backup_test/maira_camera.png
+- /home/zaryab_khan/maira_ws/generated/tools_backup_test/overview_camera_info.txt
+- /home/zaryab_khan/maira_ws/generated/tools_backup_test/maira_camera_info.txt
+
+Remaining issues:
+- Gazebo logs benign warnings about nonstandard <gz_frame_id> tags in SDF/URDF sensors.
+- Gazebo logs the existing RG6 mimic-constraint warning because the selected physics engine does not enforce mimic constraints.
+- Robot camera evidence is usable for workspace context, but the arm still partially occludes the right side of the table; overview camera is the primary full-scene verification view.

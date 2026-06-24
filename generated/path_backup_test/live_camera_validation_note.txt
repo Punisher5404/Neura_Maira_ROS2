@@ -1,0 +1,28 @@
+Live Canonical Camera Validation Note
+Date: 2026-03-13
+Launch: /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project_path_backup_test.sh
+Canonical xacro: /home/zaryab_khan/maira_ws/src/maira7m_custom/urdf/maira7m_rg6_reference.camera_backup_test.urdf.xacro
+
+Live checks
+- The camera topics /maira7M_camera/image_raw and /maira7M_camera/camera_info published successfully.
+- The overview camera topics also published successfully.
+- The live TF chain included:
+  world -> maira7M_root_link -> ... -> maira7M_link7 -> maira7M_camera_link -> maira7M_camera_optical_frame
+- Saved live evidence:
+  - /home/zaryab_khan/maira_ws/generated/path_backup_test/live_camera_check_maira.png
+  - /home/zaryab_khan/maira_ws/generated/path_backup_test/live_camera_check_overview.png
+  - /home/zaryab_khan/maira_ws/generated/path_backup_test/target_01_center_safe_descend_maira.png
+  - /home/zaryab_khan/maira_ws/generated/path_backup_test/target_02_left_safe_descend_maira.png
+  - /home/zaryab_khan/maira_ws/generated/path_backup_test/target_03_right_edge_descend_maira.png
+  - /home/zaryab_khan/maira_ws/generated/path_backup_test/target_04_far_boundary_descend_maira.png
+
+Assessment
+- The canonical link7-mounted camera is live and remains attached at the intended mount.
+- The camera is not completely blocked; it can see table area and objects during some executed task poses.
+- The framing is weak. The robot and gripper occupy a large fraction of the left side of the image, and the table/task area often appears only as a corner or edge-biased patch.
+- The startup capture and far-boundary descend capture are mostly self-occluded / poorly framed.
+- I did not move the canonical camera because it was still functional live, and the task explicitly said not to casually change this canonical placement.
+
+Conclusion
+- Canonical camera placement works live in the sense that the stream, TF, and robot-relative viewpoint are valid.
+- Canonical camera placement is only partially usable for task framing in its current form and should be treated as validated-but-limited, not high-quality.

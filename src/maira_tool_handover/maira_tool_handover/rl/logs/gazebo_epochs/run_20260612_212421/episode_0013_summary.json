@@ -1,0 +1,352 @@
+{
+  "cleanup": [
+    {
+      "pattern": "gz sim",
+      "returncode": -15
+    },
+    {
+      "pattern": "ros2 launch",
+      "returncode": -15
+    },
+    {
+      "pattern": "sim_to_real_motion_sequence_node",
+      "returncode": -15
+    },
+    {
+      "pattern": "moveit_pick_place_node",
+      "returncode": -15
+    },
+    {
+      "pattern": "parameter_bridge",
+      "returncode": -15
+    },
+    {
+      "pattern": "robot_state_publisher",
+      "returncode": -15
+    },
+    {
+      "pattern": "controller_manager",
+      "returncode": -15
+    }
+  ],
+  "command": "source /opt/ros/jazzy/setup.bash && export AMENT_PREFIX_PATH=/home/zaryab_khan/maira_ws/install:$AMENT_PREFIX_PATH && export CMAKE_PREFIX_PATH=/home/zaryab_khan/maira_ws/install:$CMAKE_PREFIX_PATH && export PYTHONPATH=/home/zaryab_khan/maira_ws/src/maira_tool_handover${PYTHONPATH:+:$PYTHONPATH} && source /home/zaryab_khan/maira_ws/install/share/neura_robot_description/local_setup.bash && source /home/zaryab_khan/maira_ws/install/share/onrobot_rg6_reference_description/local_setup.bash && source /home/zaryab_khan/maira_ws/install/share/maira7m_custom/local_setup.bash && source /home/zaryab_khan/maira_ws/install/share/maira_moveit_config/local_setup.bash && cd /home/zaryab_khan/maira_ws && export MAIRA_ALLOW_EXISTING_SIM=1 && export MAIRA_GZ_GUI=0 && export MAIRA_VISUAL_VERIFY=0 && export MAIRA_PICKUP_X=0.804 && export MAIRA_PICKUP_Y=-0.001 && export MAIRA_PICKUP_Z=0.368 && export MAIRA_PLACE_X=0.3 && export MAIRA_PLACE_Y=0.78 && export MAIRA_PLACE_Z=0.36 && timeout 240 ros2 launch /home/zaryab_khan/maira_ws/src/maira_tool_handover/launch/sim_to_real_motion_sequence_demo.launch.py",
+  "elapsed_wall_time_s": 240.44850202100042,
+  "episode_index": 13,
+  "episode_mode": "motion_only_gazebo",
+  "failure_reason": null,
+  "grasp_checkpoint": null,
+  "grasp_policy": "heuristic_alignment",
+  "metrics": {
+    "average_force_during_contact": null,
+    "cumulative_force": null,
+    "force_available": false,
+    "joint_cost": 18.57027751178633,
+    "joint_cost_squared": 0.03595692435811745,
+    "makespan": 120.34757834099946,
+    "operational_latency_s": 0.5696148870001707,
+    "peak_force": null,
+    "phase_timings": [
+      {
+        "duration": 24.987618698000006,
+        "end_time": 4936.433810468,
+        "final_orientation_error": 0.0,
+        "final_position_error": 1.4300230614913057e-09,
+        "phase_name": "HOME_READY",
+        "selected_joints": [
+          -0.028187456349736323,
+          -0.46464893803101875,
+          0.5564730634020527,
+          1.9296821948602092,
+          0.23917425118546268,
+          1.6130731824569353,
+          0.4896338043953479
+        ],
+        "start_time": 4911.44619177,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.35,
+            "y": 0.3,
+            "z": 0.78
+          }
+        },
+        "trajectory_duration": 5.839980302
+      },
+      {
+        "duration": 16.989687809000316,
+        "end_time": 4953.424421449,
+        "final_orientation_error": 1.2513427004347658e-06,
+        "final_position_error": 4.244751626287515e-06,
+        "phase_name": "PICK_PREGRASP",
+        "selected_joints": [
+          -0.1789083351317802,
+          0.20361627305011323,
+          0.2571390223776621,
+          1.8526541118278856,
+          -0.05795752708789796,
+          1.0925288799789108,
+          0.09984480429488818
+        ],
+        "start_time": 4936.43473364,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.804,
+            "y": -0.001,
+            "z": 0.488
+          }
+        },
+        "trajectory_duration": 3.26989961
+      },
+      {
+        "duration": 8.994112845000018,
+        "end_time": 4962.419249246,
+        "final_orientation_error": 0.0,
+        "final_position_error": 5.237111058307007e-09,
+        "phase_name": "PICK_GRASP_DESCEND",
+        "selected_joints": [
+          -0.16641732562233796,
+          0.3028115009308398,
+          0.24949715422745358,
+          1.9309682958145729,
+          -0.09277123757773424,
+          0.9187300008370567,
+          0.12856581082559917
+        ],
+        "start_time": 4953.425136401,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.804,
+            "y": -0.001,
+            "z": 0.368
+          }
+        },
+        "trajectory_duration": 1.259838789
+      },
+      {
+        "duration": 9.226907281000422,
+        "end_time": 4971.647109499,
+        "final_orientation_error": 8.940696716308595e-08,
+        "final_position_error": 2.8605888088763016e-06,
+        "phase_name": "PICK_LIFT",
+        "selected_joints": [
+          -0.18713383072107423,
+          0.18374960192840384,
+          0.26468131321154464,
+          1.828618094592296,
+          -0.05272679151163886,
+          1.136019516040065,
+          0.09552156729792069
+        ],
+        "start_time": 4962.420202218,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.804,
+            "y": -0.001,
+            "z": 0.518
+          }
+        },
+        "trajectory_duration": 1.38021389
+      },
+      {
+        "duration": 21.11679920500046,
+        "end_time": 4992.764445282,
+        "final_orientation_error": 2.0212918469683143e-07,
+        "final_position_error": 5.281797739632428e-07,
+        "phase_name": "PLACE_HOVER",
+        "selected_joints": [
+          0.47655817423793906,
+          0.5106231887365305,
+          1.068056175786611,
+          1.6713993430919456,
+          -0.4693727885502529,
+          1.2430488239856636,
+          1.646822094329891
+        ],
+        "start_time": 4971.647646077,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.3,
+            "y": 0.78,
+            "z": 0.51
+          }
+        },
+        "trajectory_duration": 4.314097952
+      },
+      {
+        "duration": 9.269513891000315,
+        "end_time": 5002.034504741,
+        "final_orientation_error": 2.9802322387695312e-08,
+        "final_position_error": 1.7489012722018662e-08,
+        "phase_name": "PLACE_LOWER",
+        "selected_joints": [
+          0.5436096557856411,
+          0.619301210025358,
+          0.9761957664894397,
+          1.7675072027020935,
+          -0.5793090365077445,
+          1.072373232955934,
+          1.7244534394843394
+        ],
+        "start_time": 4992.76499085,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.3,
+            "y": 0.78,
+            "z": 0.36
+          }
+        },
+        "trajectory_duration": 1.318655007
+      },
+      {
+        "duration": 9.052083724999648,
+        "end_time": 5011.087279666,
+        "final_orientation_error": 5.389196074016445e-07,
+        "final_position_error": 5.185292964709528e-06,
+        "phase_name": "PLACE_RETREAT",
+        "selected_joints": [
+          0.47632570569497634,
+          0.5108299121084539,
+          1.068472229386702,
+          1.6713993410277832,
+          -0.46965738834052856,
+          1.243155616951399,
+          1.6470441131483815
+        ],
+        "start_time": 5002.035195941,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.3,
+            "y": 0.78,
+            "z": 0.51
+          }
+        },
+        "trajectory_duration": 1.317399243
+      },
+      {
+        "duration": 20.703023476999988,
+        "end_time": 5031.791070938,
+        "final_orientation_error": 4.2146848510894035e-08,
+        "final_position_error": 4.348456909220104e-08,
+        "phase_name": "HOME_FINAL",
+        "selected_joints": [
+          0.027108429440948174,
+          -0.44995908550912783,
+          0.5265972020425866,
+          1.9296821965887774,
+          0.2205156353600035,
+          1.6065822605653488,
+          0.5173944560816806
+        ],
+        "start_time": 5011.088047461,
+        "success": true,
+        "target_pose": {
+          "orientation": {
+            "w": 0.0,
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "position": {
+            "x": 0.35,
+            "y": 0.3,
+            "z": 0.78
+          }
+        },
+        "trajectory_duration": 3.920801531
+      }
+    ],
+    "sample_count": 3227,
+    "smoothness": {
+      "cumulative_joint_velocity_change": 96321.86417027761,
+      "jerk_proxy": 32833629.967825763,
+      "max_joint_delta": 0.0045858250511647825,
+      "mean_joint_delta": 0.0008223486631736026
+    },
+    "source": "gazebo_real",
+    "success": true,
+    "task_completion_time": 120.34757834099946,
+    "tcp_path_length": null,
+    "tracking_error": {
+      "final_orientation_error_rad": 4.2146848510894035e-08,
+      "final_position_error_m": 4.348456909220104e-08,
+      "max_orientation_error_rad": null,
+      "max_position_error_m": null,
+      "mean_orientation_error_rad": null,
+      "mean_position_error_m": null
+    }
+  },
+  "metrics_available": true,
+  "metrics_log_path": "/home/zaryab_khan/.ros/log/python3_12175_1781284457260.log",
+  "ordering_checkpoint": "/home/zaryab_khan/maira_ws/src/maira_tool_handover/maira_tool_handover/rl/policies/ordering_ppo_latest.zip",
+  "ordering_policy": "ordering_rl_best",
+  "pickup_pose": {
+    "x": 0.804,
+    "y": -0.001,
+    "z": 0.368
+  },
+  "place_pose": {
+    "x": 0.3,
+    "y": 0.78,
+    "z": 0.36
+  },
+  "policy_notes": [
+    "ordering_rl_best mapped to ordering_ppo_latest.zip because no separate best checkpoint exists.",
+    "motion_only_gazebo currently executes the clean one-object motion sequence only.",
+    "Ordering policy does not yet change a multi-object Gazebo task order.",
+    "Grasp policy can only serve as metadata or future pose-offset input in motion-only mode."
+  ],
+  "reset_mode": "relaunch",
+  "returncode": 124,
+  "seed": 114,
+  "stderr_tail": "",
+  "stdout_tail": "ARN] [1781284665.629221793] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284666.714223888] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284667.805623041] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284668.809636345] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284669.825701080] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284670.871927910] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284671.874998683] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284672.876549086] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284673.969795163] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284675.019561272] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284676.122124245] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284677.136865606] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284678.160354430] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284679.246714208] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284680.334175168] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284681.430289935] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284682.531787882] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284683.620216408] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n[gz-3] [WARN] [1781284684.686909882] [controller_manager]: No clock received, using time argument instead! Check your node's clock configuration (use_sim_time parameter) and if a valid clock source is available\n",
+  "success": true
+}

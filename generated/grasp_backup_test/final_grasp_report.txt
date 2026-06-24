@@ -1,0 +1,73 @@
+Grasp Backup Test Final Report
+Date: 2026-03-12
+
+Chosen tool:
+- screwdriver
+
+Why this tool was selected:
+- narrowest simple collision box of the four imported tools
+- most practical first target for a top-down RG6 pinch
+- already positioned on the table edge with relatively clear access
+
+Files inspected:
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.tools_backup_test.sdf
+- /home/zaryab_khan/maira_ws/src/maira7m_custom/launch/maira_rg6_reference_project.tools_backup_test.launch.py
+- /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project_tools_backup_test.sh
+- /home/zaryab_khan/maira_ws/models/screwdriver/model.sdf
+- /home/zaryab_khan/maira_ws/models/spanner/model.sdf
+- /home/zaryab_khan/maira_ws/models/saw/model.sdf
+- /home/zaryab_khan/maira_ws/models/hammer/model.sdf
+- /home/zaryab_khan/maira_ws/config/maira_rg6_reference_controllers.yaml
+- /home/zaryab_khan/maira_ws/src/maira7m_custom/urdf/maira7m_rg6_reference.camera_backup_test.urdf.xacro
+- /home/zaryab_khan/maira_ws/generated/maira_rg6_reference_project.tools_backup_test.urdf
+
+New grasp-backup files created:
+- /home/zaryab_khan/maira_ws/worlds/maira_rg6_mount_world.grasp_backup_test.sdf
+- /home/zaryab_khan/maira_ws/src/maira7m_custom/launch/maira_rg6_reference_project.grasp_backup_test.launch.py
+- /home/zaryab_khan/maira_ws/scripts/run_saved_maira_rg6_reference_project_grasp_backup_test.sh
+- /home/zaryab_khan/maira_ws/scripts/grasp_screwdriver_backup_test.py
+
+Existing backup or model files modified:
+- None
+
+Original non-backup files modified:
+- None
+
+Hard-coded grasp attempts performed:
+- Attempt 1: top-down pinch at screwdriver model origin, close 1.20, lift. Failed.
+- Attempt 2: pinch orientation corrected to match screwdriver settled axis, close 1.20, lift. Failed.
+- Attempt 3: retargeted to the screwdriver collision-box center derived from the live pose plus local collision offset, close 1.20, lift. Failed.
+
+Gripper command values used:
+- approach/open value: 0.60
+- close value: 1.20
+
+Result:
+- grasp_succeeded = False
+- screwdriver did not lift off the table in any attempt
+- final observed screwdriver z remained approximately 0.749 m before and after lift commands
+
+Minimal tuning applied:
+- created a grasp-only world branch from the validated tools backup scene
+- aligned the screwdriver spawn yaw for a cleaner initial presentation in the grasp-only world
+- iteratively refined only the hard-coded arm targets in the grasp test script
+- no original files and no existing model files were changed
+
+Saved evidence files:
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/before_grasp_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/grasp_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/close_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/lift_high_overview.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/before_grasp_maira.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/lift_high_maira.png
+- /home/zaryab_khan/maira_ws/generated/grasp_backup_test/grasp_test_summary.txt
+
+Current blockers:
+- the screwdriver model origin is offset from the actual collision box, which complicates hard-coded targeting
+- the screwdriver settles into a rotated physical pose after contact with the table, so the visual mesh and graspable collision center are not trivial to infer from the model pose alone
+- the current hard-coded trajectories do not produce a sustained contact-and-lift event despite the arm and gripper moving correctly
+- the existing overview framing is good for scene verification but not ideal for precise end-effector/contact debugging once the arm moves over the target
+- without grasp-specific collision simplification or a more direct contact-aware targeting loop, hard-coded picking remains fragile
+
+Next best step:
+- create a grasp-only screwdriver model variant with a centered, explicitly documented collision box and then retest with a shorter vertical pinch sequence targeted to that collision center

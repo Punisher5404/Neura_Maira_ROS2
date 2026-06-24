@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
+import json
 import math
+import re
+import subprocess
 import threading
 import time
 
@@ -11,7 +14,7 @@ from rclpy.action import ActionClient
 from rclpy.duration import Duration as RclpyDuration
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, Float64MultiArray
 from tf2_ros import Buffer, TransformListener
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
@@ -22,6 +25,8 @@ from maira_tool_handover.moveit_pick_place_node import (
     POINT_REACH_READY_POSE,
     _load_moveit_config,
 )
+from maira_tool_handover.rl.gazebo_metric_adapter import GazeboMetricRecorder
+from maira_tool_handover.rl.gazebo_visual_attachment import GazeboVisualAttachment
 
 if MOVEIT_AVAILABLE:
     from moveit.core.robot_state import RobotState
@@ -39,6 +44,19 @@ JOINT_NAMES = [
     "maira7M_joint6",
     "maira7M_joint7",
 ]
+RG6_JOINT_NAMES = [
+    "rg6_joint",
+    "rg6_mirror_joint",
+    "rg6_finger_1_truss_arm_joint",
+    "rg6_finger_1_safety_shield_joint",
+    "rg6_finger_1_finger_tip_joint",
+    "rg6_finger_2_truss_arm_joint",
+    "rg6_finger_2_safety_shield_joint",
+    "rg6_finger_2_finger_tip_joint",
+]
+RG6_COMMAND_TOPIC = "/rg6_reference_controller/commands"
+RG6_OPEN_VALUE = 0.0
+RG6_CLOSE_VALUE = 1.20
 MAX_TOTAL_TRAVEL_RAD = 5.0
 MAX_SINGLE_JOINT_DELTA_RAD = 1.5
 JOINT_FEEDBACK_TIMEOUT_SEC = 8.0
@@ -53,6 +71,9 @@ SECONDARY_ACCELERATION_SCALE = 0.18
 MANUAL_START_SETTLE_SEC = 0.2
 TRAJECTORY_TIMEOUT_MARGIN_SEC = 20.0
 SLOW_SIM_TIMEOUT_SCALE = 4.0
+JOINT_LIMIT_EPSILON = 1.0e-4
+PHYSICS_CLOSE_COMMAND_STEPS = (0.30, 0.60, 0.90, 1.20)
+PHYSICS_CLOSE_STEP_SETTLE_SEC = 0.20
 
 PICKUP_GRASP = (0.804, -0.001, 0.368)
 PICKUP_PREGRASP = (PICKUP_GRASP[0], PICKUP_GRASP[1], PICKUP_GRASP[2] + 0.12)
@@ -71,6 +92,38 @@ class SimToRealMotionSequenceNode(Node):
         self.declare_parameter("planning_time", PLANNING_TIME_SEC)
         self.declare_parameter("max_total_travel_rad", MAX_TOTAL_TRAVEL_RAD)
         self.declare_parameter("max_single_joint_delta_rad", MAX_SINGLE_JOINT_DELTA_RAD)
+        self.declare_parameter("pickup_x", PICKUP_GRASP[0])
+        self.declare_parameter("pickup_y", PICKUP_GRASP[1])
+        self.declare_parameter("pickup_z", PICKUP_GRASP[2])
+        self.declare_parameter("pickup_yaw", 0.0)
+        self.declare_parameter("use_pickup_quaternion", False)
+        self.declare_parameter("pickup_qx", 1.0)
+        self.declare_parameter("pickup_qy", 0.0)
+        self.declare_parameter("pickup_qz", 0.0)
+        self.declare_parameter("pickup_qw", 0.0)
+        self.declare_parameter("place_x", PLACE_LOWER[0])
+        self.declare_parameter("place_y", PLACE_LOWER[1])
+        self.declare_parameter("place_z", PLACE_LOWER[2])
+        self.declare_parameter("place_yaw", 0.0)
+        self.declare_parameter("use_place_quaternion", False)
+        self.declare_parameter("place_qx", 1.0)
+        self.declare_parameter("place_qy", 0.0)
+        self.declare_parameter("place_qz", 0.0)
+        self.declare_parameter("place_qw", 0.0)
+        self.declare_parameter("enable_gripper", False)
+        self.declare_parameter("gripper_open_fraction", 0.0)
+        self.declare_parameter("gripper_close_fraction", 1.0)
+        self.declare_parameter("gripper_close_phase", "PICK_GRASP_DESCEND")
+        self.declare_parameter("gripper_open_at_place", True)
+        self.declare_parameter("gripper_settle_sec", 1.0)
+        self.declare_parameter("debug_tool_name", "")
+        self.declare_parameter("verify_tool_motion", False)
+        self.declare_parameter("pick_lift_threshold_m", 0.05)
+        self.declare_parameter("retention_distance_threshold_m", 0.08)
+        self.declare_parameter("place_tolerance_m", 0.08)
+        self.declare_parameter("release_distance_threshold_m", 0.12)
+        self.declare_parameter("visual_attachment_mode", False)
+        self.declare_parameter("visual_attachment_world_name", "empty")
 
         self.manual_start_gate = bool(self.get_parameter("manual_start_gate").value)
         self.velocity_scale = float(self.get_parameter("velocity_scale").value)
@@ -80,6 +133,61 @@ class SimToRealMotionSequenceNode(Node):
         self.max_single_joint_delta = float(
             self.get_parameter("max_single_joint_delta_rad").value
         )
+        self.pickup_grasp = (
+            float(self.get_parameter("pickup_x").value),
+            float(self.get_parameter("pickup_y").value),
+            float(self.get_parameter("pickup_z").value),
+        )
+        self.pickup_yaw = float(self.get_parameter("pickup_yaw").value)
+        self.use_pickup_quaternion = bool(self.get_parameter("use_pickup_quaternion").value)
+        self.pickup_orientation_xyzw = (
+            float(self.get_parameter("pickup_qx").value),
+            float(self.get_parameter("pickup_qy").value),
+            float(self.get_parameter("pickup_qz").value),
+            float(self.get_parameter("pickup_qw").value),
+        )
+        self.pickup_pregrasp = (
+            self.pickup_grasp[0],
+            self.pickup_grasp[1],
+            self.pickup_grasp[2] + 0.12,
+        )
+        self.pickup_lift = (
+            self.pickup_grasp[0],
+            self.pickup_grasp[1],
+            self.pickup_grasp[2] + 0.15,
+        )
+        self.place_lower = (
+            float(self.get_parameter("place_x").value),
+            float(self.get_parameter("place_y").value),
+            float(self.get_parameter("place_z").value),
+        )
+        self.place_yaw = float(self.get_parameter("place_yaw").value)
+        self.use_place_quaternion = bool(self.get_parameter("use_place_quaternion").value)
+        self.place_orientation_xyzw = (
+            float(self.get_parameter("place_qx").value),
+            float(self.get_parameter("place_qy").value),
+            float(self.get_parameter("place_qz").value),
+            float(self.get_parameter("place_qw").value),
+        )
+        self.place_hover = (
+            self.place_lower[0],
+            self.place_lower[1],
+            self.place_lower[2] + 0.15,
+        )
+        self.enable_gripper = bool(self.get_parameter("enable_gripper").value)
+        self.gripper_open_fraction = float(self.get_parameter("gripper_open_fraction").value)
+        self.gripper_close_fraction = float(self.get_parameter("gripper_close_fraction").value)
+        self.gripper_close_phase = str(self.get_parameter("gripper_close_phase").value)
+        self.gripper_open_at_place = bool(self.get_parameter("gripper_open_at_place").value)
+        self.gripper_settle_sec = float(self.get_parameter("gripper_settle_sec").value)
+        self.debug_tool_name = str(self.get_parameter("debug_tool_name").value)
+        self.verify_tool_motion = bool(self.get_parameter("verify_tool_motion").value)
+        self.pick_lift_threshold_m = float(self.get_parameter("pick_lift_threshold_m").value)
+        self.retention_distance_threshold_m = float(self.get_parameter("retention_distance_threshold_m").value)
+        self.place_tolerance_m = float(self.get_parameter("place_tolerance_m").value)
+        self.release_distance_threshold_m = float(self.get_parameter("release_distance_threshold_m").value)
+        self.visual_attachment_mode = bool(self.get_parameter("visual_attachment_mode").value)
+        self.visual_attachment_world_name = str(self.get_parameter("visual_attachment_world_name").value)
 
         self._stop_event = threading.Event()
         self.current_joint_positions = {}
@@ -88,6 +196,21 @@ class SimToRealMotionSequenceNode(Node):
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self, spin_thread=False)
         self.phase_results = []
+        self.tool_pose_history = []
+        self.metric_recorder = GazeboMetricRecorder(
+            joint_names=list(JOINT_NAMES),
+            tcp_link=GRASP_TIP_LINK,
+            target_frame=TARGET_FRAME,
+        )
+        self.visual_attachment = None
+        if self.visual_attachment_mode:
+            self.visual_attachment = GazeboVisualAttachment(
+                node=self,
+                tf_buffer=self.tf_buffer,
+                world_name=self.visual_attachment_world_name,
+                target_frame=TARGET_FRAME,
+                grasp_link=GRASP_TIP_LINK,
+            )
 
         self.create_subscription(JointState, "/joint_states", self._joint_state_cb, 50)
         self.create_subscription(
@@ -96,6 +219,7 @@ class SimToRealMotionSequenceNode(Node):
             self._start_demo_cb,
             10,
         )
+        self.gripper_pub = self.create_publisher(Float64MultiArray, RG6_COMMAND_TOPIC, 10)
         self.arm_action = ActionClient(
             self,
             FollowJointTrajectory,
@@ -119,20 +243,42 @@ class SimToRealMotionSequenceNode(Node):
             "planner_id=RRTConnectkConfigDefault, vertical TCP motion only, no object logic."
         )
 
+    def _now_sec(self):
+        return float(time.monotonic())
+
+    def _metric_event(self, event_type, **fields):
+        payload = self.metric_recorder.to_event_payload(
+            event_type,
+            self._now_sec(),
+            **fields,
+        )
+        self.get_logger().info(
+            "SIM_TO_REAL_METRIC_EVENT " + json.dumps(payload, sort_keys=True)
+        )
+
     def destroy_node(self):
         self._stop_event.set()
+        if self.visual_attachment is not None:
+            self.visual_attachment.stop_following()
         return super().destroy_node()
 
     def _joint_state_cb(self, msg):
         for name, position in zip(msg.name, msg.position):
-            if name in JOINT_NAMES and math.isfinite(float(position)):
+            if (name in JOINT_NAMES or name in RG6_JOINT_NAMES) and math.isfinite(float(position)):
                 self.current_joint_positions[name] = float(position)
         if all(name in self.current_joint_positions for name in JOINT_NAMES):
             self.joint_state_received = True
+            self.metric_recorder.record_sample(
+                self._now_sec(),
+                self.current_arm_positions(),
+                tcp_pose=None,
+            )
 
     def _start_demo_cb(self, msg):
         if msg.data:
             self.manual_start_requested = True
+            self.metric_recorder.mark_first_command_received(self._now_sec())
+            self._metric_event("first_command_received")
             self.get_logger().info(
                 "Manual start trigger received; sim-to-real motion sequence may begin."
             )
@@ -163,19 +309,246 @@ class SimToRealMotionSequenceNode(Node):
             return True
         return False
 
-    def make_task_pose(self, xyz):
+    def vertical_down_quaternion_xyzw(self, yaw):
+        half_yaw = 0.5 * float(yaw)
+        return (
+            math.cos(half_yaw),
+            math.sin(half_yaw),
+            0.0,
+            0.0,
+        )
+
+    def make_task_pose(self, xyz, yaw=0.0, orientation_xyzw=None):
         pose = Pose()
         pose.position.x = float(xyz[0])
         pose.position.y = float(xyz[1])
         pose.position.z = float(xyz[2])
-        pose.orientation.w = float(VERTICAL_DOWN_QUAT_WXYZ[0])
-        pose.orientation.x = float(VERTICAL_DOWN_QUAT_WXYZ[1])
-        pose.orientation.y = float(VERTICAL_DOWN_QUAT_WXYZ[2])
-        pose.orientation.z = float(VERTICAL_DOWN_QUAT_WXYZ[3])
+        if orientation_xyzw is None:
+            qx, qy, qz, qw = self.vertical_down_quaternion_xyzw(yaw)
+        else:
+            qx, qy, qz, qw = orientation_xyzw
+        pose.orientation.w = float(qw)
+        pose.orientation.x = float(qx)
+        pose.orientation.y = float(qy)
+        pose.orientation.z = float(qz)
         return pose
+
+    def query_world_pose_text(self):
+        completed = subprocess.run(
+            ["bash", "-lc", "gz topic -e -n 1 -t /world/empty/pose/info"],
+            capture_output=True,
+            text=True,
+            timeout=12.0,
+            check=False,
+        )
+        if completed.returncode != 0 or not completed.stdout.strip():
+            return None
+        return completed.stdout
+
+    def query_entity_pose(self, entity_name):
+        text = self.query_world_pose_text()
+        if not text:
+            return None
+        pose_pattern = re.compile(r"pose\s*\{(.*?)\n\}", re.S)
+        for block in pose_pattern.findall(text):
+            name_match = re.search(r'name:\s*"([^"]+)"', block)
+            if not name_match or name_match.group(1).strip() != entity_name:
+                continue
+            def extract(section, axis, default=0.0):
+                section_match = re.search(rf"{section}\s*\{{(.*?)\}}", block, re.S)
+                if not section_match:
+                    return default
+                value_match = re.search(rf"{axis}:\s*([-+0-9.eE]+)", section_match.group(1))
+                return float(value_match.group(1)) if value_match else default
+            return {
+                "name": entity_name,
+                "position": {
+                    "x": extract("position", "x"),
+                    "y": extract("position", "y"),
+                    "z": extract("position", "z"),
+                },
+                "orientation": {
+                    "x": extract("orientation", "x"),
+                    "y": extract("orientation", "y"),
+                    "z": extract("orientation", "z"),
+                    "w": extract("orientation", "w", 1.0),
+                },
+            }
+        return None
+
+    def capture_tool_pose(self, event_name):
+        if not self.debug_tool_name:
+            return None
+        pose = self.query_entity_pose(self.debug_tool_name)
+        gripper_pose = self.wait_for_pose_measurement(TARGET_FRAME, GRASP_TIP_LINK, timeout_sec=1.0)
+        payload = {
+            "event": event_name,
+            "tool_name": self.debug_tool_name,
+            "tool_pose": pose,
+            "gripper_pose": self.pose_to_dict_simple(gripper_pose),
+            "timestamp": self._now_sec(),
+        }
+        self.tool_pose_history.append(payload)
+        self.get_logger().info("SIM_TO_REAL_TOOL_EVENT " + json.dumps(payload, sort_keys=True))
+        return payload
+
+    def tool_gripper_distance(self, tool_pose, gripper_pose):
+        if tool_pose is None or gripper_pose is None:
+            return None
+        dx = float(tool_pose["position"]["x"]) - float(gripper_pose.position.x)
+        dy = float(tool_pose["position"]["y"]) - float(gripper_pose.position.y)
+        dz = float(tool_pose["position"]["z"]) - float(gripper_pose.position.z)
+        return math.sqrt(dx * dx + dy * dy + dz * dz)
+
+    def pose_to_dict_simple(self, pose):
+        if pose is None:
+            return None
+        return {
+            "position": {
+                "x": float(pose.position.x),
+                "y": float(pose.position.y),
+                "z": float(pose.position.z),
+            },
+            "orientation": {
+                "x": float(pose.orientation.x),
+                "y": float(pose.orientation.y),
+                "z": float(pose.orientation.z),
+                "w": float(pose.orientation.w),
+            },
+        }
+
+    def tool_gripper_distance_dict(self, tool_pose_dict, gripper_pose_dict):
+        if tool_pose_dict is None or gripper_pose_dict is None:
+            return None
+        dx = float(tool_pose_dict["position"]["x"]) - float(gripper_pose_dict["position"]["x"])
+        dy = float(tool_pose_dict["position"]["y"]) - float(gripper_pose_dict["position"]["y"])
+        dz = float(tool_pose_dict["position"]["z"]) - float(gripper_pose_dict["position"]["z"])
+        return math.sqrt(dx * dx + dy * dy + dz * dz)
+
+    def verify_pick_and_place(self, tool_state_before_lift, tool_state_after_lift, tool_state_after_release):
+        tool_pose_before_lift = (tool_state_before_lift or {}).get("tool_pose")
+        tool_pose_after_lift = (tool_state_after_lift or {}).get("tool_pose")
+        tool_pose_after_release = (tool_state_after_release or {}).get("tool_pose")
+        gripper_pose_after_lift = (tool_state_after_lift or {}).get("gripper_pose")
+        gripper_pose_after_release = (tool_state_after_release or {}).get("gripper_pose")
+        lifted = False
+        retained = False
+        placed = False
+        released = False
+        failure_reason = None
+        lift_delta_z = None
+        lift_gripper_distance = None
+        release_gripper_distance = None
+        place_distance = None
+        if tool_pose_before_lift and tool_pose_after_lift:
+            lift_delta_z = (
+                float(tool_pose_after_lift["position"]["z"]) -
+                float(tool_pose_before_lift["position"]["z"])
+            )
+            lifted = lift_delta_z >= self.pick_lift_threshold_m
+        if tool_pose_after_lift and gripper_pose_after_lift:
+            lift_gripper_distance = self.tool_gripper_distance_dict(tool_pose_after_lift, gripper_pose_after_lift)
+            retained = (
+                lift_gripper_distance is not None
+                and lift_gripper_distance <= self.retention_distance_threshold_m
+            )
+        if tool_pose_after_release:
+            dx = float(tool_pose_after_release["position"]["x"]) - float(self.place_lower[0])
+            dy = float(tool_pose_after_release["position"]["y"]) - float(self.place_lower[1])
+            dz = float(tool_pose_after_release["position"]["z"]) - float(self.place_lower[2])
+            place_distance = math.sqrt(dx * dx + dy * dy + dz * dz)
+            placed = place_distance <= self.place_tolerance_m
+        if tool_pose_after_release and gripper_pose_after_release:
+            release_gripper_distance = self.tool_gripper_distance_dict(tool_pose_after_release, gripper_pose_after_release)
+            released = (
+                release_gripper_distance is not None
+                and release_gripper_distance >= self.release_distance_threshold_m
+            )
+        pick_success = lifted and retained
+        place_success = placed and released
+        task_success = pick_success and place_success
+        if not pick_success:
+            failure_reason = "tool_not_lifted" if not lifted else "tool_dropped_during_lift"
+        elif not place_success:
+            failure_reason = "place_failed" if not placed else "release_failed"
+        return {
+            "tool_pose_before_lift": tool_pose_before_lift,
+            "tool_pose_after_lift": tool_pose_after_lift,
+            "tool_pose_after_release": tool_pose_after_release,
+            "gripper_pose_after_lift": gripper_pose_after_lift,
+            "gripper_pose_after_release": gripper_pose_after_release,
+            "lift_delta_z_m": lift_delta_z,
+            "lift_gripper_distance_m": lift_gripper_distance,
+            "release_gripper_distance_m": release_gripper_distance,
+            "place_distance_m": place_distance,
+            "tool_lifted": lifted,
+            "tool_retained": retained,
+            "tool_released_at_target": placed,
+            "tool_released_from_gripper": released,
+            "pick_success": pick_success,
+            "place_success": place_success,
+            "task_success": task_success,
+            "failure_reason": failure_reason,
+        }
 
     def current_arm_positions(self):
         return [self.current_joint_positions.get(name, 0.0) for name in JOINT_NAMES]
+
+    def sanitize_arm_joint_positions(self, joints):
+        sanitized = []
+        for value in joints:
+            sanitized.append(
+                max(-math.pi + JOINT_LIMIT_EPSILON, min(math.pi - JOINT_LIMIT_EPSILON, float(value)))
+            )
+        return sanitized
+
+    def current_gripper_positions(self):
+        return {name: self.current_joint_positions.get(name) for name in RG6_JOINT_NAMES}
+
+    def _gripper_command_value(self, close_fraction):
+        close_fraction = max(0.0, min(1.0, float(close_fraction)))
+        return RG6_OPEN_VALUE + ((RG6_CLOSE_VALUE - RG6_OPEN_VALUE) * close_fraction)
+
+    def send_gripper_command(self, close_fraction, event_name, phase_name):
+        command_value = self._gripper_command_value(close_fraction)
+        before_state = self.current_gripper_positions()
+        if command_value > RG6_OPEN_VALUE + 1.0e-6:
+            staged_commands = [step for step in PHYSICS_CLOSE_COMMAND_STEPS if step < command_value]
+            staged_commands.append(command_value)
+        else:
+            staged_commands = [command_value]
+        for index, staged_command in enumerate(staged_commands):
+            msg = Float64MultiArray()
+            msg.data = [float(staged_command)] * len(RG6_JOINT_NAMES)
+            self.gripper_pub.publish(msg)
+            settle_sec = self.gripper_settle_sec if index == len(staged_commands) - 1 else PHYSICS_CLOSE_STEP_SETTLE_SEC
+            settle_deadline = time.monotonic() + max(settle_sec, 0.1)
+            while time.monotonic() < settle_deadline and not self._stop_event.is_set():
+                rclpy.spin_once(self, timeout_sec=0.05)
+        after_state = self.current_gripper_positions()
+        deltas = []
+        for joint_name in RG6_JOINT_NAMES:
+            before = before_state.get(joint_name)
+            after = after_state.get(joint_name)
+            if before is None or after is None:
+                continue
+            deltas.append(abs(float(after) - float(before)))
+        moved_detected = max(deltas) >= 0.01 if deltas else None
+        payload = {
+            "event": event_name,
+            "phase_name": phase_name,
+            "command_topic": RG6_COMMAND_TOPIC,
+            "message_type": "std_msgs/msg/Float64MultiArray",
+            "joint_names": list(RG6_JOINT_NAMES),
+            "close_fraction": float(close_fraction),
+            "command_value": float(command_value),
+            "before_state": before_state,
+            "after_state": after_state,
+            "moved_detected": moved_detected,
+            "success": True,
+        }
+        self.get_logger().info("SIM_TO_REAL_GRIPPER_EVENT " + json.dumps(payload, sort_keys=True))
+        return payload
 
     def joints_to_text(self, joints):
         return "[" + ", ".join(f"{float(value):.3f}" for value in joints) + "]"
@@ -361,6 +734,14 @@ class SimToRealMotionSequenceNode(Node):
             f"Executing {description}: duration={duration_sec:.2f}s "
             f"target_joints={self.joints_to_text(target_positions)}"
         )
+        self.metric_recorder.mark_first_trajectory_sent(self._now_sec())
+        self._metric_event(
+            "first_trajectory_sent",
+            phase_name=description,
+            trajectory_duration=duration_sec,
+            selected_joints=[float(value) for value in target_positions],
+            target_pose=self.metric_recorder.current_target_pose,
+        )
         send_future = self.arm_action.send_goal_async(goal)
         rclpy.spin_until_future_complete(self, send_future, timeout_sec=5.0)
         if not send_future.done():
@@ -403,16 +784,17 @@ class SimToRealMotionSequenceNode(Node):
                 f"Skipping explicit zero-home move: already within {max_error:.4f} rad of home"
             )
             return True
-        home_pose = self.get_link_pose_for_joints(HOME_JOINT_TARGET, GRASP_TIP_LINK)
+        safe_home = self.sanitize_arm_joint_positions(HOME_JOINT_TARGET)
+        home_pose = self.get_link_pose_for_joints(safe_home, GRASP_TIP_LINK)
         point = JointTrajectoryPoint()
-        point.positions = list(HOME_JOINT_TARGET)
+        point.positions = list(safe_home)
         point.time_from_start = Duration(sec=6, nanosec=0)
         traj = JointTrajectory()
         traj.joint_names = list(JOINT_NAMES)
         traj.points = [point]
         return self.execute_follow_joint_trajectory(
             traj,
-            list(HOME_JOINT_TARGET),
+            list(safe_home),
             home_pose,
             "startup_zero_home",
         )
@@ -526,6 +908,12 @@ class SimToRealMotionSequenceNode(Node):
             "velocity_scale": None,
             "acceleration_scale": None,
         }
+        self.metric_recorder.start_phase(phase_name, self._now_sec(), target_pose=target_pose)
+        self._metric_event(
+            "phase_start",
+            phase_name=phase_name,
+            target_pose=self.metric_recorder.current_target_pose,
+        )
         attempt_settings = [
             (
                 f"{phase_name}_attempt_1",
@@ -580,9 +968,10 @@ class SimToRealMotionSequenceNode(Node):
                 self.plan_params.max_acceleration_scaling_factor = float(acceleration_scale)
                 robot_model = self.moveit.get_robot_model()
                 start_state = RobotState(robot_model)
-                start_state.set_joint_group_positions("arm", self.current_arm_positions())
+                start_state.set_joint_group_positions("arm", self.sanitize_arm_joint_positions(self.current_arm_positions()))
                 start_state.update()
                 goal_state = RobotState(robot_model)
+                selected["joints"] = self.sanitize_arm_joint_positions(selected["joints"])
                 goal_state.set_joint_group_positions("arm", selected["joints"])
                 goal_state.update()
                 self.arm.set_start_state(robot_state=start_state)
@@ -635,35 +1024,96 @@ class SimToRealMotionSequenceNode(Node):
                 f"final_tf_orientation_error={final_orientation_error:.4f} "
                 f"trajectory_duration={result['trajectory_duration']:.2f}"
             )
+            self.metric_recorder.end_phase(
+                phase_name,
+                self._now_sec(),
+                target_pose=target_pose,
+                selected_joints=list(selected["joints"]),
+                trajectory_duration=result["trajectory_duration"],
+                final_position_error=final_position_error,
+                final_orientation_error=final_orientation_error,
+                success=result["execution_success"],
+            )
+            self._metric_event(
+                "phase_end",
+                phase_name=phase_name,
+                target_pose=self.metric_recorder.phase_events[-1].target_pose,
+                selected_joints=[float(value) for value in selected["joints"]],
+                trajectory_duration=result["trajectory_duration"],
+                final_position_error=final_position_error,
+                final_orientation_error=final_orientation_error,
+                success=result["execution_success"],
+            )
             if result["execution_success"]:
                 return result
+        self.metric_recorder.end_phase(
+            phase_name,
+            self._now_sec(),
+            target_pose=target_pose,
+            selected_joints=(
+                list(result["selected_joints"]) if result["selected_joints"] is not None else None
+            ),
+            trajectory_duration=result["trajectory_duration"],
+            final_position_error=result["final_position_error"],
+            final_orientation_error=result["final_orientation_error"],
+            success=False,
+        )
+        self._metric_event(
+            "phase_end",
+            phase_name=phase_name,
+            target_pose=self.metric_recorder.phase_events[-1].target_pose,
+            selected_joints=result["selected_joints"],
+            trajectory_duration=result["trajectory_duration"],
+            final_position_error=result["final_position_error"],
+            final_orientation_error=result["final_orientation_error"],
+            success=False,
+        )
         return result
 
     def sequence_targets(self):
+        pickup_orientation = self.pickup_orientation_xyzw if self.use_pickup_quaternion else None
+        place_orientation = self.place_orientation_xyzw if self.use_place_quaternion else None
         return [
-            ("HOME_READY", self.make_task_pose(HOME_READY)),
-            ("PICK_PREGRASP", self.make_task_pose(PICKUP_PREGRASP)),
-            ("PICK_GRASP_DESCEND", self.make_task_pose(PICKUP_GRASP)),
-            ("PICK_LIFT", self.make_task_pose(PICKUP_LIFT)),
-            ("PLACE_HOVER", self.make_task_pose(PLACE_HOVER)),
-            ("PLACE_LOWER", self.make_task_pose(PLACE_LOWER)),
-            ("PLACE_RETREAT", self.make_task_pose(PLACE_HOVER)),
-            ("HOME_FINAL", self.make_task_pose(HOME_READY)),
+            ("HOME_READY", self.make_task_pose(HOME_READY, 0.0)),
+            ("PICK_PREGRASP", self.make_task_pose(self.pickup_pregrasp, self.pickup_yaw, pickup_orientation)),
+            ("PICK_GRASP_DESCEND", self.make_task_pose(self.pickup_grasp, self.pickup_yaw, pickup_orientation)),
+            ("PICK_LIFT", self.make_task_pose(self.pickup_lift, self.pickup_yaw, pickup_orientation)),
+            ("PLACE_HOVER", self.make_task_pose(self.place_hover, self.place_yaw, place_orientation)),
+            ("PLACE_LOWER", self.make_task_pose(self.place_lower, self.place_yaw, place_orientation)),
+            ("PLACE_RETREAT", self.make_task_pose(self.place_hover, self.place_yaw, place_orientation)),
+            ("HOME_FINAL", self.make_task_pose(HOME_READY, 0.0)),
         ]
 
     def run(self):
+        self.metric_recorder.start_episode(self._now_sec())
+        self._metric_event("episode_start")
         self.get_logger().info(
-            "Sim-to-real motion sequence starting. No hammer/tools are spawned, "
-            "no fake attach exists, and no SetEntityPose object motion is used."
+            "Sim-to-real motion sequence starting. Tool motion is physical unless "
+            f"visual_attachment_mode is enabled ({self.visual_attachment_mode})."
         )
+        self.capture_tool_pose("scene_ready")
         for phase_name, pose in self.sequence_targets():
             self.get_logger().info(f"Waypoint {phase_name}: {self.pose_to_text(pose)}")
         if not self.wait_for_feedback_ready():
             return False
         if not self.wait_for_manual_start():
             return False
+        if not self.manual_start_gate:
+            self.metric_recorder.mark_first_command_received(self._now_sec())
+            self._metric_event("first_command_received")
         if not self.move_home_if_needed():
+            self.metric_recorder.finish_episode(self._now_sec(), False)
+            self._metric_event("episode_failed", reason="startup_zero_home_failed")
             return False
+        if self.enable_gripper:
+            self.send_gripper_command(
+                self.gripper_open_fraction,
+                "gripper_open",
+                "PRE_SEQUENCE",
+            )
+        tool_pose_before_lift = None
+        tool_pose_after_lift = None
+        tool_pose_after_release = None
         for phase_name, pose in self.sequence_targets():
             result = self.execute_phase(phase_name, pose)
             self.phase_results.append(result)
@@ -673,11 +1123,61 @@ class SimToRealMotionSequenceNode(Node):
                 and result["execution_success"]
             ):
                 self.get_logger().error(f"Phase {phase_name} failed")
+                self.metric_recorder.finish_episode(self._now_sec(), False)
+                self._metric_event("episode_failed", reason=f"{phase_name}_failed")
                 return False
+            if self.enable_gripper and phase_name == self.gripper_close_phase:
+                self.send_gripper_command(
+                    self.gripper_close_fraction,
+                    "gripper_close",
+                    phase_name,
+                )
+                tool_pose_before_lift = self.capture_tool_pose("after_close_before_lift")
+                if self.visual_attachment is not None and self.debug_tool_name:
+                    self.visual_attachment.attach(self.debug_tool_name)
+            if self.enable_gripper and self.gripper_open_at_place and phase_name == "PLACE_LOWER":
+                self.send_gripper_command(
+                    self.gripper_open_fraction,
+                    "gripper_open",
+                    phase_name,
+                )
+                if self.visual_attachment is not None and self.debug_tool_name:
+                    self.visual_attachment.detach(self.debug_tool_name, final_position=self.place_lower)
+                tool_pose_after_release = self.capture_tool_pose("after_release")
+            if phase_name == "PICK_LIFT":
+                tool_pose_after_lift = self.capture_tool_pose("after_lift")
         self.get_logger().info(
             "Sim-to-real motion sequence complete: home -> pickup -> place -> home finished."
         )
-        return True
+        verification = None
+        task_success = True
+        if self.verify_tool_motion and self.debug_tool_name:
+            verification = self.verify_pick_and_place(
+                tool_state_before_lift=tool_pose_before_lift,
+                tool_state_after_lift=tool_pose_after_lift,
+                tool_state_after_release=tool_pose_after_release,
+            )
+            task_success = bool(verification.get("task_success"))
+            self.get_logger().info(
+                "SIM_TO_REAL_TOOL_VERIFICATION " + json.dumps(verification, sort_keys=True)
+            )
+        self.metric_recorder.finish_episode(self._now_sec(), task_success)
+        metrics = self.metric_recorder.compute_metrics()
+        if verification is not None:
+            metrics["tool_verification"] = verification
+            metrics["pick_success"] = verification.get("pick_success")
+            metrics["place_success"] = verification.get("place_success")
+            metrics["task_success"] = verification.get("task_success")
+            metrics["failure_reason"] = verification.get("failure_reason")
+        if task_success:
+            self._metric_event("episode_complete", metrics=metrics)
+            return True
+        self._metric_event(
+            "episode_failed",
+            reason=(verification or {}).get("failure_reason", "verification_failed"),
+            metrics=metrics,
+        )
+        return False
 
 
 def main(args=None):

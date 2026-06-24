@@ -195,11 +195,12 @@
         </collision>
         <!-- Gazebo demo contact pad: the mesh collisions are thin and unreliable
              for grasping small tools, so add an invisible simple pad that moves
-             with the simulated fingertip. -->
+             with the simulated fingertip. Keep this long in x/z so the inner jaw
+             surface can actually touch slender tool handles in physics_grasp_mode. -->
         <collision name="${name}_demo_contact_pad">
-          <origin xyz="-0.0065 0.0 0.0040" rpy="0 0 0"/>
+          <origin xyz="-0.0220 0.0 -0.0200" rpy="0 0 0"/>
           <geometry>
-            <box size="0.035 0.055 0.075"/>
+            <box size="0.120 0.018 0.120"/>
           </geometry>
         </collision>
         <xacro:_inertial id="finger_tip"/>

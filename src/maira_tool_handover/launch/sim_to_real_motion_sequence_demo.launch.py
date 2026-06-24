@@ -129,6 +129,18 @@ def generate_launch_description():
             "use_sim_time:=true",
             "-p",
             f"manual_start_gate:={'true' if visual_verify else 'false'}",
+            "-p",
+            f"pickup_x:={pickup_x}",
+            "-p",
+            f"pickup_y:={pickup_y}",
+            "-p",
+            f"pickup_z:={pickup_z}",
+            "-p",
+            f"place_x:={place_x}",
+            "-p",
+            f"place_y:={place_y}",
+            "-p",
+            f"place_z:={place_z}",
         ],
         additional_env={
             "PYTHONPATH": workspace_src
